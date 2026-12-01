@@ -31,7 +31,7 @@ Add `https://github.com/hectorespert/ha-boinc` to the Marketplace as a custom re
 
 ### Manual
 
-Copy the `custom_components/boinc` folder of the [latest release](https://github.com/hectorespert/ha-boinc/releases/latest) into the `custom_components` folder of your Home Assistant configuration, and restart Home Assistant.
+Download `boinc.zip` from the [latest release](https://github.com/hectorespert/ha-boinc/releases/latest), extract it into a `custom_components/boinc` folder in your Home Assistant configuration, and restart Home Assistant.
 
 ## Configuration
 
