@@ -1,0 +1,43 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  release:
+    types: [published]
+
+jobs:
+  zip:
+    name: Build ZIP
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the tag matches the manifest version
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          VERSION=$(jq -r .version custom_components/boinc/manifest.json)
+          if [ "$VERSION" != "$TAG" ]; then
+            echo "::error::Tag $TAG does not match the manifest version $VERSION"
+            exit 1
+          fi
+
+      - name: Build boinc.zip
+        working-directory: custom_components/boinc
+        run: zip -r "$GITHUB_WORKSPACE/boinc.zip" . -x '*__pycache__*' '*.pyc'
+
+      - name: Check manifest.json is at the root of the ZIP
+        run: unzip -Z1 boinc.zip | grep -qx manifest.json
+
+      - name: Upload boinc.zip to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" boinc.zip --repo "$GITHUB_REPOSITORY"
