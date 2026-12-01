@@ -27,7 +27,9 @@ Requires Home Assistant 2026.10 or newer.
 
 ### Marketplace
 
-Add `https://github.com/hectorespert/ha-boinc` to the Marketplace as a custom repository of the **Integration** type, install **BOINC** and restart Home Assistant.
+[![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=hectorespert&repository=ha-boinc&category=integration)
+
+Or add `https://github.com/hectorespert/ha-boinc` to the Marketplace as a custom repository of the **Integration** type. Install **BOINC** and restart Home Assistant.
 
 ### Manual
 
@@ -35,7 +37,9 @@ Download `boinc.zip` from the [latest release](https://github.com/hectorespert/h
 
 ## Configuration
 
-Go to **Settings** > **Devices & services**, select **Add integration** and search for **BOINC**.
+[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=boinc)
+
+Or go to **Settings** > **Devices & services**, select **Add integration** and search for **BOINC**.
 
 | Field | Description |
 | --- | --- |
