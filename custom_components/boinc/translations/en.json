@@ -1,0 +1,41 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Service is already configured"
+    },
+    "error": {
+      "cannot_connect": "Failed to connect",
+      "invalid_auth": "Invalid authentication",
+      "unknown": "Unexpected error"
+    },
+    "step": {
+      "user": {
+        "data": {
+          "host": "Host",
+          "password": "Password",
+          "port": "Port"
+        },
+        "data_description": {
+          "host": "The hostname or IP address of the computer running the BOINC client.",
+          "password": "The GUI RPC password, found in the gui_rpc_auth.cfg file in the BOINC data directory.",
+          "port": "The port the BOINC client listens on for GUI RPC connections."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "running_tasks": {
+        "name": "Running tasks"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "An error occurred while communicating with the BOINC client."
+    },
+    "invalid_auth": {
+      "message": "The BOINC client rejected the GUI RPC password."
+    }
+  }
+}
