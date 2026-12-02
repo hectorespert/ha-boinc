@@ -48,6 +48,9 @@
       },
       "ready_to_report_tasks": {
         "name": "Tasks ready to report"
+      },
+      "compute_error_tasks": {
+        "name": "Tasks with computation errors"
       }
     }
   },

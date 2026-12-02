@@ -61,6 +61,8 @@ The integration creates a device for each BOINC client, named after the computer
 
 - **Tasks ready to report**: the number of finished tasks whose results are uploaded and that the BOINC client has yet to report to their project, as the BOINC Manager shows them with **Ready to report**. BOINC reports them the next time it contacts the project. Tasks that ended in an error or were aborted are not counted.
 
+- **Tasks with computation errors**: the number of tasks that failed while BOINC computed them, as the BOINC Manager shows them with **Computation error**. BOINC reports them to their project like finished tasks, and removes them once the project acknowledges them. Tasks that failed to download or upload, or were aborted, are not counted.
+
 ## Data updates
 
 The integration polls the BOINC client every 60 seconds. It keeps the connection open between updates and connects again if the BOINC client restarts.

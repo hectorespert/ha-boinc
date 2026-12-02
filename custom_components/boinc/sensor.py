@@ -108,6 +108,16 @@ def _is_ready_to_report(result: Result, cc_status: CcStatus) -> bool:
     )
 
 
+def _is_compute_error(result: Result, cc_status: CcStatus) -> bool:
+    """Return whether a task ended in a computation error.
+
+    These are the tasks the BOINC Manager shows as Computation error, following
+    result_description() in clientgui/MainDocument.cpp of BOINC. BOINC reports
+    them to their project like finished tasks.
+    """
+    return result["state"] == ResultState.COMPUTE_ERROR
+
+
 def _count(predicate: Callable[[Result, CcStatus], bool]) -> Callable[[BoincData], int]:
     """Return a function that counts the tasks that match a predicate."""
 
@@ -148,6 +158,12 @@ SENSORS: tuple[BoincSensorEntityDescription, ...] = (
         translation_key="ready_to_report_tasks",
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=_count(_is_ready_to_report),
+    ),
+    BoincSensorEntityDescription(
+        key="compute_error_tasks",
+        translation_key="compute_error_tasks",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=_count(_is_compute_error),
     ),
 )
 

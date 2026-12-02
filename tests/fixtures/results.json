@@ -58,5 +58,14 @@
     "suspended_via_gui": false,
     "project_suspended_via_gui": false,
     "got_server_ack": false
+  },
+  {
+    "name": "task_error",
+    "project_url": "https://www.worldcommunitygrid.org/",
+    "state": 3,
+    "ready_to_report": true,
+    "suspended_via_gui": false,
+    "project_suspended_via_gui": false,
+    "got_server_ack": false
   }
 ]
