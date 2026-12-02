@@ -47,8 +47,8 @@ def _is_running(result: Result, cc_status: CcStatus) -> bool:
     )
 
 
-def _is_suspended(result: Result, cc_status: CcStatus) -> bool:
-    """Return whether a task is suspended, as the BOINC Manager decides it.
+def _is_held(result: Result, cc_status: CcStatus) -> bool:
+    """Return whether something keeps a task from running.
 
     This follows the icons of the tasks in CSimpleTaskPanel::UpdateTaskSelectionList()
     in clientgui/sg_TaskPanel.cpp of BOINC: computing is suspended, the task or
@@ -66,6 +66,19 @@ def _is_suspended(result: Result, cc_status: CcStatus) -> bool:
     )
 
 
+def _is_suspended(result: Result, cc_status: CcStatus) -> bool:
+    """Return whether a task is downloaded and suspended.
+
+    The BOINC Manager checks whether a task is running first, so a running
+    task is never suspended.
+    """
+    return (
+        result["state"] == ResultState.FILES_DOWNLOADED
+        and not _is_running(result, cc_status)
+        and _is_held(result, cc_status)
+    )
+
+
 def _is_waiting(result: Result, cc_status: CcStatus) -> bool:
     """Return whether a task is downloaded and waits to run.
 
@@ -75,7 +88,7 @@ def _is_waiting(result: Result, cc_status: CcStatus) -> bool:
     return (
         result["state"] == ResultState.FILES_DOWNLOADED
         and not _is_running(result, cc_status)
-        and not _is_suspended(result, cc_status)
+        and not _is_held(result, cc_status)
     )
 
 
@@ -107,6 +120,12 @@ SENSORS: tuple[BoincSensorEntityDescription, ...] = (
         translation_key="waiting_tasks",
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=_count(_is_waiting),
+    ),
+    BoincSensorEntityDescription(
+        key="suspended_tasks",
+        translation_key="suspended_tasks",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=_count(_is_suspended),
     ),
 )
 

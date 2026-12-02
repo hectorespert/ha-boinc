@@ -157,14 +157,20 @@ async def test_running_tasks_not_counted(
 
 
 WAITING_TASKS_ENTITY_ID = "sensor.cruncher_waiting_tasks"
+SUSPENDED_TASKS_ENTITY_ID = "sensor.cruncher_suspended_tasks"
 
 GPU_RESOURCES = "1 CPU + 1 NVIDIA GPU"
+
+RUNNING = {
+    "active_task_state": ActiveTaskState.EXECUTING,
+    "scheduler_state": SchedulerState.SCHEDULED,
+}
 
 
 @pytest.mark.parametrize(
     ("updates", "expected"),
     [
-        pytest.param({}, ("0", "1"), id="ready_to_start"),
+        pytest.param({}, ("0", "1", "0"), id="ready_to_start"),
         pytest.param(
             {
                 "active_task": {
@@ -172,53 +178,71 @@ GPU_RESOURCES = "1 CPU + 1 NVIDIA GPU"
                     "scheduler_state": SchedulerState.PREEMPTED,
                 }
             },
-            ("0", "1"),
+            ("0", "1", "0"),
             id="waiting_to_run",
         ),
+        pytest.param({"active_task": RUNNING}, ("1", "0", "0"), id="running"),
         pytest.param(
-            {
-                "active_task": {
-                    "active_task_state": ActiveTaskState.EXECUTING,
-                    "scheduler_state": SchedulerState.SCHEDULED,
-                }
-            },
-            ("1", "0"),
-            id="running",
-        ),
-        pytest.param(
-            {"result": {"suspended_via_gui": True}}, ("0", "0"), id="task_suspended"
+            {"result": {"suspended_via_gui": True}},
+            ("0", "0", "1"),
+            id="task_suspended",
         ),
         pytest.param(
             {"result": {"project_suspended_via_gui": True}},
-            ("0", "0"),
+            ("0", "0", "1"),
             id="project_suspended",
         ),
         pytest.param(
             {"cc_status": {"task_suspend_reason": SuspendReason.USER_ACTIVE}},
-            ("0", "0"),
+            ("0", "0", "1"),
             id="computing_suspended",
+        ),
+        pytest.param(
+            {
+                "cc_status": {"task_suspend_reason": SuspendReason.USER_ACTIVE},
+                "active_task": RUNNING,
+            },
+            ("0", "0", "1"),
+            id="computing_suspended_nci_task_executing",
         ),
         pytest.param(
             {
                 "cc_status": {"gpu_suspend_reason": SuspendReason.USER_ACTIVE},
                 "result": {"resources": GPU_RESOURCES},
             },
-            ("0", "0"),
+            ("0", "0", "1"),
             id="gpu_suspended_gpu_task",
         ),
         pytest.param(
+            {
+                "cc_status": {"gpu_suspend_reason": SuspendReason.USER_ACTIVE},
+                "result": {"resources": GPU_RESOURCES},
+                "active_task": RUNNING,
+            },
+            ("1", "0", "0"),
+            id="gpu_suspended_gpu_task_still_running",
+        ),
+        pytest.param(
             {"cc_status": {"gpu_suspend_reason": SuspendReason.USER_ACTIVE}},
-            ("0", "1"),
+            ("0", "1", "0"),
             id="gpu_suspended_cpu_task",
         ),
         pytest.param(
             {"result": {"state": ResultState.FILES_DOWNLOADING}},
-            ("0", "0"),
+            ("0", "0", "0"),
             id="downloading",
         ),
         pytest.param(
+            {
+                "cc_status": {"task_suspend_reason": SuspendReason.USER_ACTIVE},
+                "result": {"state": ResultState.FILES_DOWNLOADING},
+            },
+            ("0", "0", "0"),
+            id="computing_suspended_downloading",
+        ),
+        pytest.param(
             {"result": {"state": ResultState.FILES_UPLOADED, "ready_to_report": True}},
-            ("0", "0"),
+            ("0", "0", "0"),
             id="ready_to_report",
         ),
     ],
@@ -228,9 +252,9 @@ async def test_task_counts(
     mock_config_entry: MockConfigEntry,
     mock_boinc_client: MagicMock,
     updates: dict[str, dict[str, Any]],
-    expected: tuple[str, str],
+    expected: tuple[str, str, str],
 ) -> None:
-    """Test a task counts as running, waiting, or neither."""
+    """Test a task counts as running, waiting, suspended, or none of them."""
     result: dict[str, Any] = {
         "name": "task",
         "project_url": "https://einsteinathome.org/",
@@ -251,4 +275,5 @@ async def test_task_counts(
     assert (
         hass.states.get(RUNNING_TASKS_ENTITY_ID).state,
         hass.states.get(WAITING_TASKS_ENTITY_ID).state,
+        hass.states.get(SUSPENDED_TASKS_ENTITY_ID).state,
     ) == expected

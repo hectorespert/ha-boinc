@@ -57,6 +57,8 @@ The integration creates a device for each BOINC client, named after the computer
 
 - **Waiting tasks**: the number of downloaded tasks that are waiting to run, as the BOINC Manager shows them with **Waiting to run** or **Ready to start**. Tasks that are running, suspended, still downloading, or finished are not counted. When BOINC is suspended, the waiting tasks count as suspended, so the value is `0`.
 
+- **Suspended tasks**: the number of downloaded tasks that are not running because BOINC is suspended, because you suspended the task or its project in the BOINC Manager, or because the task uses a GPU and GPU computing is suspended. A running task is never counted, even if it uses a GPU and GPU computing was just suspended.
+
 ## Data updates
 
 The integration polls the BOINC client every 60 seconds. It keeps the connection open between updates and connects again if the BOINC client restarts.

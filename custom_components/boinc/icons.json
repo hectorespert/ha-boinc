@@ -6,6 +6,9 @@
       },
       "waiting_tasks": {
         "default": "mdi:timer-sand"
+      },
+      "suspended_tasks": {
+        "default": "mdi:pause-circle-outline"
       }
     }
   }

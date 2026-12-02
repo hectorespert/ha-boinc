@@ -42,6 +42,9 @@
       },
       "waiting_tasks": {
         "name": "Tareas en espera"
+      },
+      "suspended_tasks": {
+        "name": "Tareas suspendidas"
       }
     }
   },
