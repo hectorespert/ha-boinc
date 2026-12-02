@@ -1,0 +1,53 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "El servicio ya está configurado",
+      "reauth_successful": "La reautenticación se ha realizado correctamente",
+      "unique_id_mismatch": "El cliente BOINC de esta dirección es de un ordenador distinto al que se configuró en esta entrada."
+    },
+    "error": {
+      "cannot_connect": "No se ha podido conectar",
+      "invalid_auth": "Autenticación no válida",
+      "unknown": "Error inesperado"
+    },
+    "step": {
+      "reauth_confirm": {
+        "title": "Error de autenticación",
+        "description": "El cliente BOINC de {host}:{port} ha rechazado la contraseña de GUI RPC. Introduce la contraseña actual.",
+        "data": {
+          "password": "Contraseña"
+        },
+        "data_description": {
+          "password": "La contraseña de GUI RPC, que está en el archivo gui_rpc_auth.cfg del directorio de datos de BOINC."
+        }
+      },
+      "user": {
+        "data": {
+          "host": "Host",
+          "password": "Contraseña",
+          "port": "Puerto"
+        },
+        "data_description": {
+          "host": "El nombre de host o la dirección IP del ordenador en el que se ejecuta el cliente BOINC.",
+          "password": "La contraseña de GUI RPC, que está en el archivo gui_rpc_auth.cfg del directorio de datos de BOINC.",
+          "port": "El puerto en el que el cliente BOINC escucha las conexiones de GUI RPC."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "running_tasks": {
+        "name": "Tareas en ejecución"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Se ha producido un error al comunicarse con el cliente BOINC."
+    },
+    "invalid_auth": {
+      "message": "El cliente BOINC ha rechazado la contraseña de GUI RPC."
+    }
+  }
+}
