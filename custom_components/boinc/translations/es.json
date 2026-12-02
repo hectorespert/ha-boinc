@@ -39,6 +39,9 @@
     "sensor": {
       "running_tasks": {
         "name": "Tareas en ejecución"
+      },
+      "waiting_tasks": {
+        "name": "Tareas en espera"
       }
     }
   },

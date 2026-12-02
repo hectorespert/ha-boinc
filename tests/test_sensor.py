@@ -8,6 +8,7 @@ from aioboinc import (
     ActiveTaskState,
     BOINCAuthError,
     BOINCConnectionError,
+    ResultState,
     SchedulerState,
     SuspendReason,
 )
@@ -153,3 +154,101 @@ async def test_running_tasks_not_counted(
     await hass.async_block_till_done()
 
     assert hass.states.get(RUNNING_TASKS_ENTITY_ID).state == expected
+
+
+WAITING_TASKS_ENTITY_ID = "sensor.cruncher_waiting_tasks"
+
+GPU_RESOURCES = "1 CPU + 1 NVIDIA GPU"
+
+
+@pytest.mark.parametrize(
+    ("updates", "expected"),
+    [
+        pytest.param({}, ("0", "1"), id="ready_to_start"),
+        pytest.param(
+            {
+                "active_task": {
+                    "active_task_state": ActiveTaskState.SUSPENDED,
+                    "scheduler_state": SchedulerState.PREEMPTED,
+                }
+            },
+            ("0", "1"),
+            id="waiting_to_run",
+        ),
+        pytest.param(
+            {
+                "active_task": {
+                    "active_task_state": ActiveTaskState.EXECUTING,
+                    "scheduler_state": SchedulerState.SCHEDULED,
+                }
+            },
+            ("1", "0"),
+            id="running",
+        ),
+        pytest.param(
+            {"result": {"suspended_via_gui": True}}, ("0", "0"), id="task_suspended"
+        ),
+        pytest.param(
+            {"result": {"project_suspended_via_gui": True}},
+            ("0", "0"),
+            id="project_suspended",
+        ),
+        pytest.param(
+            {"cc_status": {"task_suspend_reason": SuspendReason.USER_ACTIVE}},
+            ("0", "0"),
+            id="computing_suspended",
+        ),
+        pytest.param(
+            {
+                "cc_status": {"gpu_suspend_reason": SuspendReason.USER_ACTIVE},
+                "result": {"resources": GPU_RESOURCES},
+            },
+            ("0", "0"),
+            id="gpu_suspended_gpu_task",
+        ),
+        pytest.param(
+            {"cc_status": {"gpu_suspend_reason": SuspendReason.USER_ACTIVE}},
+            ("0", "1"),
+            id="gpu_suspended_cpu_task",
+        ),
+        pytest.param(
+            {"result": {"state": ResultState.FILES_DOWNLOADING}},
+            ("0", "0"),
+            id="downloading",
+        ),
+        pytest.param(
+            {"result": {"state": ResultState.FILES_UPLOADED, "ready_to_report": True}},
+            ("0", "0"),
+            id="ready_to_report",
+        ),
+    ],
+)
+async def test_task_counts(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_boinc_client: MagicMock,
+    updates: dict[str, dict[str, Any]],
+    expected: tuple[str, str],
+) -> None:
+    """Test a task counts as running, waiting, or neither."""
+    result: dict[str, Any] = {
+        "name": "task",
+        "project_url": "https://einsteinathome.org/",
+        "state": ResultState.FILES_DOWNLOADED,
+        "ready_to_report": False,
+        "suspended_via_gui": False,
+        "project_suspended_via_gui": False,
+        **updates.get("result", {}),
+    }
+    if "active_task" in updates:
+        result["active_task"] = {"fraction_done": 0.5, **updates["active_task"]}
+    mock_boinc_client.get_results.return_value = [result]
+    mock_boinc_client.get_cc_status.return_value.update(updates.get("cc_status", {}))
+    mock_config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert (
+        hass.states.get(RUNNING_TASKS_ENTITY_ID).state,
+        hass.states.get(WAITING_TASKS_ENTITY_ID).state,
+    ) == expected

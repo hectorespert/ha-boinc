@@ -49,11 +49,13 @@ Or go to **Settings** > **Devices & services**, select **Add integration** and s
 
 ## Supported functionality
 
-The integration creates a device for each BOINC client, named after the computer it runs on, with the following entity.
+The integration creates a device for each BOINC client, named after the computer it runs on, with the following entities.
 
 ### Sensors
 
 - **Running tasks**: the number of tasks the BOINC client is computing right now. Tasks that are waiting to start, paused, or finished are not counted. When BOINC is suspended, for example because you are using the computer or because you set it to never compute, the value is `0`.
+
+- **Waiting tasks**: the number of downloaded tasks that are waiting to run, as the BOINC Manager shows them with **Waiting to run** or **Ready to start**. Tasks that are running, suspended, still downloading, or finished are not counted. When BOINC is suspended, the waiting tasks count as suspended, so the value is `0`.
 
 ## Data updates
 

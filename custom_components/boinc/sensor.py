@@ -1,14 +1,28 @@
 """Sensors for the BOINC integration."""
 
+from collections.abc import Callable
+from dataclasses import dataclass
 from typing import override
 
-from aioboinc import ActiveTaskState, CcStatus, Result, SchedulerState, SuspendReason
+from aioboinc import (
+    ActiveTaskState,
+    CcStatus,
+    Result,
+    ResultState,
+    SchedulerState,
+    SuspendReason,
+)
 
-from homeassistant.components.sensor import SensorEntity, SensorStateClass
+from homeassistant.components.sensor import (
+    SensorEntity,
+    SensorEntityDescription,
+    SensorStateClass,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.helpers.typing import StateType
 
-from .coordinator import BoincConfigEntry, BoincCoordinator
+from .coordinator import BoincConfigEntry, BoincCoordinator, BoincData
 from .entity import BoincEntity
 
 PARALLEL_UPDATES = 0
@@ -33,28 +47,97 @@ def _is_running(result: Result, cc_status: CcStatus) -> bool:
     )
 
 
+def _is_suspended(result: Result, cc_status: CcStatus) -> bool:
+    """Return whether a task is suspended, as the BOINC Manager decides it.
+
+    This follows the icons of the tasks in CSimpleTaskPanel::UpdateTaskSelectionList()
+    in clientgui/sg_TaskPanel.cpp of BOINC: computing is suspended, the task or
+    its project is suspended from the GUI, or the task uses a GPU and GPU
+    computing is suspended.
+    """
+    return (
+        cc_status["task_suspend_reason"] != SuspendReason.NOT_SUSPENDED
+        or result["suspended_via_gui"]
+        or result["project_suspended_via_gui"]
+        or (
+            cc_status["gpu_suspend_reason"] != SuspendReason.NOT_SUSPENDED
+            and "GPU" in result.get("resources", "")
+        )
+    )
+
+
+def _is_waiting(result: Result, cc_status: CcStatus) -> bool:
+    """Return whether a task is downloaded and waits to run.
+
+    These are the tasks the BOINC Manager shows as waiting to run or ready to
+    start, and also those waiting for memory or the network, or postponed.
+    """
+    return (
+        result["state"] == ResultState.FILES_DOWNLOADED
+        and not _is_running(result, cc_status)
+        and not _is_suspended(result, cc_status)
+    )
+
+
+def _count(predicate: Callable[[Result, CcStatus], bool]) -> Callable[[BoincData], int]:
+    """Return a function that counts the tasks that match a predicate."""
+
+    def count(data: BoincData) -> int:
+        return sum(predicate(result, data.cc_status) for result in data.results)
+
+    return count
+
+
+@dataclass(frozen=True, kw_only=True)
+class BoincSensorEntityDescription(SensorEntityDescription):
+    """Describe a BOINC sensor."""
+
+    value_fn: Callable[[BoincData], StateType]
+
+
+SENSORS: tuple[BoincSensorEntityDescription, ...] = (
+    BoincSensorEntityDescription(
+        key="running_tasks",
+        translation_key="running_tasks",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=_count(_is_running),
+    ),
+    BoincSensorEntityDescription(
+        key="waiting_tasks",
+        translation_key="waiting_tasks",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=_count(_is_waiting),
+    ),
+)
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: BoincConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the BOINC sensors."""
-    async_add_entities([BoincRunningTasksSensor(entry.runtime_data)])
+    async_add_entities(
+        BoincSensor(entry.runtime_data, description) for description in SENSORS
+    )
 
 
-class BoincRunningTasksSensor(BoincEntity, SensorEntity):
-    """Number of tasks a BOINC client is computing."""
+class BoincSensor(BoincEntity, SensorEntity):
+    """A sensor of a BOINC client."""
 
-    _attr_translation_key = "running_tasks"
-    _attr_state_class = SensorStateClass.MEASUREMENT
+    entity_description: BoincSensorEntityDescription
 
-    def __init__(self, coordinator: BoincCoordinator) -> None:
+    def __init__(
+        self,
+        coordinator: BoincCoordinator,
+        description: BoincSensorEntityDescription,
+    ) -> None:
         """Initialize the sensor."""
-        super().__init__(coordinator, "running_tasks")
+        super().__init__(coordinator, description.key)
+        self.entity_description = description
 
     @property
     @override
-    def native_value(self) -> int:
-        """Return the number of tasks being computed."""
-        data = self.coordinator.data
-        return sum(_is_running(result, data.cc_status) for result in data.results)
+    def native_value(self) -> StateType:
+        """Return the state of the sensor."""
+        return self.entity_description.value_fn(self.coordinator.data)
