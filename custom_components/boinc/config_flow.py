@@ -14,6 +14,7 @@ from homeassistant.helpers.selector import (
     TextSelectorConfig,
     TextSelectorType,
 )
+from homeassistant.helpers.service_info.hassio import HassioServiceInfo
 
 from .const import DEFAULT_PORT, DOMAIN
 
@@ -65,6 +66,10 @@ async def _async_get_host_info(
 class BoincConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle a config flow for BOINC."""
 
+    _discovered_data: dict[str, Any]
+    _discovered_title: str
+    _addon_name: str
+
     @override
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
@@ -94,6 +99,52 @@ class BoincConfigFlow(ConfigFlow, domain=DOMAIN):
                 STEP_USER_DATA_SCHEMA, user_input
             ),
             errors=errors,
+        )
+
+    @override
+    async def async_step_hassio(
+        self, discovery_info: HassioServiceInfo
+    ) -> ConfigFlowResult:
+        """Handle a BOINC client announced by the BOINC app.
+
+        The app sends its hostname, port and GUI RPC password. When the client
+        is already set up, its entry takes them, so a new password in the app
+        reaches the integration without a reauth.
+        """
+        config = discovery_info.config
+        data = {
+            CONF_HOST: config[CONF_HOST],
+            CONF_PORT: config[CONF_PORT],
+            CONF_PASSWORD: config[CONF_PASSWORD],
+        }
+        errors: dict[str, str] = {}
+        host_info = await _async_get_host_info(
+            data[CONF_HOST], data[CONF_PORT], data[CONF_PASSWORD], errors
+        )
+        if host_info is None:
+            return self.async_abort(reason=errors["base"])
+
+        await self.async_set_unique_id(host_info["host_cpid"])
+        self._abort_if_unique_id_configured(updates=data)
+
+        self._discovered_data = data
+        self._discovered_title = host_info["domain_name"]
+        self._addon_name = discovery_info.name
+        return await self.async_step_hassio_confirm()
+
+    async def async_step_hassio_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Confirm setting up the BOINC client of the BOINC app."""
+        if user_input is not None:
+            return self.async_create_entry(
+                title=self._discovered_title, data=self._discovered_data
+            )
+
+        self._set_confirm_only()
+        return self.async_show_form(
+            step_id="hassio_confirm",
+            description_placeholders={"addon": self._addon_name},
         )
 
     @override

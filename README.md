@@ -37,6 +37,14 @@ Download `boinc.zip` from the [latest release](https://github.com/hectorespert/h
 
 ## Configuration
 
+### BOINC app
+
+If you run BOINC with the [BOINC app](https://github.com/hectorespert/boinc-addons) on the Home Assistant host, the app announces its BOINC client to Home Assistant. Go to **Settings** > **Devices & services**, find **BOINC** under **Discovered**, and select **Add**. You don't need to enter the host, port or password.
+
+When you change the GUI RPC password in the app, Home Assistant takes the new password the next time the app starts.
+
+### Other computers
+
 [![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=boinc)
 
 Or go to **Settings** > **Devices & services**, select **Add integration** and search for **BOINC**.
@@ -72,7 +80,7 @@ The integration polls the BOINC client every 60 seconds. It keeps the connection
 ## Known limitations
 
 - The integration needs a GUI RPC password. If the `gui_rpc_auth.cfg` file of your BOINC client is empty, write a password in it and restart the BOINC client.
-- The integration doesn't discover BOINC clients. You need to add each client manually.
+- The integration only discovers the BOINC client of the BOINC app. You need to add BOINC clients on other computers manually.
 - BOINC only accepts connections over IPv4, so you can't use an IPv6 address as the host.
 
 ## Troubleshooting
