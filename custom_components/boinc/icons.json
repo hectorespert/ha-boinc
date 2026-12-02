@@ -9,6 +9,9 @@
       },
       "suspended_tasks": {
         "default": "mdi:pause-circle-outline"
+      },
+      "ready_to_report_tasks": {
+        "default": "mdi:check-circle-outline"
       }
     }
   }

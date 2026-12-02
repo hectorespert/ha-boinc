@@ -45,6 +45,9 @@
       },
       "suspended_tasks": {
         "name": "Tareas suspendidas"
+      },
+      "ready_to_report_tasks": {
+        "name": "Tareas listas para informar"
       }
     }
   },
