@@ -3,6 +3,9 @@
     "sensor": {
       "running_tasks": {
         "default": "mdi:play-circle-outline"
+      },
+      "waiting_tasks": {
+        "default": "mdi:timer-sand"
       }
     }
   }
