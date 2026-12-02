@@ -39,9 +39,11 @@ Download `boinc.zip` from the [latest release](https://github.com/hectorespert/h
 
 ### BOINC app
 
-If you run BOINC with the [BOINC app](https://github.com/hectorespert/boinc-addons) on the Home Assistant host, the app announces its BOINC client to Home Assistant. Go to **Settings** > **Devices & services**, find **BOINC** under **Discovered**, and select **Add**. You don't need to enter the host, port or password.
+If you run BOINC with the [BOINC app](https://github.com/hectorespert/boinc-addons) on the Home Assistant host, the app announces its BOINC client to Home Assistant. This needs version 3.15.0 or later of the app. Go to **Settings** > **Devices & services**, find **BOINC** under **Discovered**, and select **Add**. You don't need to enter the host, port or password.
 
 When you change the GUI RPC password in the app, Home Assistant takes the new password the next time the app starts.
+
+If you set the GUI RPC password of the app to an empty string, the app doesn't announce its BOINC client.
 
 ### Other computers
 
