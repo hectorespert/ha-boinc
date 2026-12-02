@@ -51,6 +51,9 @@
       },
       "compute_error_tasks": {
         "name": "Tareas con error de cálculo"
+      },
+      "aborted_tasks": {
+        "name": "Tareas abortadas"
       }
     }
   },

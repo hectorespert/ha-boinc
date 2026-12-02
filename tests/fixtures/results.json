@@ -67,5 +67,15 @@
     "suspended_via_gui": false,
     "project_suspended_via_gui": false,
     "got_server_ack": false
+  },
+  {
+    "name": "task_aborted",
+    "project_url": "https://einsteinathome.org/",
+    "state": 6,
+    "exit_status": 203,
+    "ready_to_report": true,
+    "suspended_via_gui": false,
+    "project_suspended_via_gui": false,
+    "got_server_ack": false
   }
 ]
