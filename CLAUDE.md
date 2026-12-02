@@ -33,7 +33,7 @@ CI also runs `hassfest` and the HACS validator (`.github/workflows/validate.yaml
 - **`config_flow.py`**: the schemas use `probatio`, Home Assistant's schema library, not `voluptuous`. Both steps check the connection with `_async_get_host_info`.
   - The user step asks for the host, port and password. It aborts on a duplicate host and port, then uses `host_info["host_cpid"]` as the config entry's unique ID.
   - The reauth step asks only for the password. It aborts with `unique_id_mismatch` if another computer answers at the entry's address, and otherwise updates the password and reloads the entry.
-- **`sensor.py`**: entities compute their values from `coordinator.data`. "Running tasks" counts results whose `active_task.active_task_state == ActiveTaskState.EXECUTING`.
+- **`sensor.py`**: entities compute their values from `coordinator.data`. "Running tasks" counts the tasks the BOINC Manager would show as running (`_is_running`, a port of `CSimpleTaskPanel::isRunning()` in BOINC's `clientgui/sg_TaskPanel.cpp`): computing not suspended, the task and its project not suspended from the GUI, `scheduler_state == SCHEDULED` and `active_task_state == EXECUTING`. BOINC has no client-wide "computing" state: `cc_status.task_suspend_reason` only says whether computing is allowed.
 
 To add an entity, also add its name under `entity.<platform>.<key>` in the translation files and its icon in `icons.json`. Then regenerate the snapshot.
 

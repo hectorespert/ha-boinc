@@ -1,9 +1,16 @@
 """Test the BOINC sensors."""
 
 from datetime import timedelta
+from typing import Any
 from unittest.mock import MagicMock
 
-from aioboinc import BOINCAuthError, BOINCConnectionError
+from aioboinc import (
+    ActiveTaskState,
+    BOINCAuthError,
+    BOINCConnectionError,
+    SchedulerState,
+    SuspendReason,
+)
 from freezegun.api import FrozenDateTimeFactory
 import pytest
 from pytest_homeassistant_custom_component.common import (
@@ -95,3 +102,54 @@ async def test_reconnect(
     assert mock_boinc_client.connect.call_count == 2
     assert mock_boinc_client.authorize.call_count == 2
     assert hass.states.get(RUNNING_TASKS_ENTITY_ID).state == "2"
+
+
+@pytest.mark.parametrize(
+    ("updates", "expected"),
+    [
+        pytest.param(
+            {"cc_status": {"task_suspend_reason": SuspendReason.USER_ACTIVE}},
+            "0",
+            id="computing_suspended",
+        ),
+        pytest.param(
+            {"result": {"suspended_via_gui": True}}, "1", id="task_suspended_via_gui"
+        ),
+        pytest.param(
+            {"result": {"project_suspended_via_gui": True}},
+            "1",
+            id="project_suspended_via_gui",
+        ),
+        pytest.param(
+            {"active_task": {"scheduler_state": SchedulerState.PREEMPTED}},
+            "1",
+            id="preempted",
+        ),
+        pytest.param(
+            {"active_task": {"active_task_state": ActiveTaskState.SUSPENDED}},
+            "1",
+            id="not_executing",
+        ),
+    ],
+)
+async def test_running_tasks_not_counted(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_boinc_client: MagicMock,
+    updates: dict[str, dict[str, Any]],
+    expected: str,
+) -> None:
+    """Test the tasks the BOINC Manager would not show as running are not counted.
+
+    The result and active_task updates apply to the first of the two running
+    tasks of the fixture.
+    """
+    result = mock_boinc_client.get_results.return_value[0]
+    mock_boinc_client.get_cc_status.return_value.update(updates.get("cc_status", {}))
+    result.update(updates.get("result", {}))
+    result["active_task"].update(updates.get("active_task", {}))
+    mock_config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert hass.states.get(RUNNING_TASKS_ENTITY_ID).state == expected
