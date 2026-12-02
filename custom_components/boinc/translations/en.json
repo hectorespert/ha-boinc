@@ -2,8 +2,11 @@
   "config": {
     "abort": {
       "already_configured": "Service is already configured",
+      "cannot_connect": "Failed to connect",
+      "invalid_auth": "Invalid authentication",
       "reauth_successful": "Re-authentication was successful",
-      "unique_id_mismatch": "The BOINC client at this address is a different computer than the one this entry was set up for."
+      "unique_id_mismatch": "The BOINC client at this address is a different computer than the one this entry was set up for.",
+      "unknown": "Unexpected error"
     },
     "error": {
       "cannot_connect": "Failed to connect",
@@ -11,6 +14,10 @@
       "unknown": "Unexpected error"
     },
     "step": {
+      "hassio_confirm": {
+        "title": "BOINC app",
+        "description": "Do you want to configure Home Assistant to connect to the BOINC client of the {addon} app?"
+      },
       "reauth_confirm": {
         "title": "Authentication failed",
         "description": "The BOINC client at {host}:{port} rejected the GUI RPC password. Enter the current password.",

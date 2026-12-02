@@ -2,8 +2,11 @@
   "config": {
     "abort": {
       "already_configured": "El servicio ya está configurado",
+      "cannot_connect": "No se ha podido conectar",
+      "invalid_auth": "Autenticación no válida",
       "reauth_successful": "La reautenticación se ha realizado correctamente",
-      "unique_id_mismatch": "El cliente BOINC de esta dirección es de un ordenador distinto al que se configuró en esta entrada."
+      "unique_id_mismatch": "El cliente BOINC de esta dirección es de un ordenador distinto al que se configuró en esta entrada.",
+      "unknown": "Error inesperado"
     },
     "error": {
       "cannot_connect": "No se ha podido conectar",
@@ -11,6 +14,10 @@
       "unknown": "Error inesperado"
     },
     "step": {
+      "hassio_confirm": {
+        "title": "Aplicación BOINC",
+        "description": "¿Quieres configurar Home Assistant para que se conecte al cliente BOINC de la aplicación {addon}?"
+      },
       "reauth_confirm": {
         "title": "Error de autenticación",
         "description": "El cliente BOINC de {host}:{port} ha rechazado la contraseña de GUI RPC. Introduce la contraseña actual.",

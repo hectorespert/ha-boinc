@@ -7,10 +7,11 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.boinc.const import DOMAIN
-from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
+from homeassistant.config_entries import SOURCE_HASSIO, SOURCE_USER, ConfigEntryState
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers.service_info.hassio import HassioServiceInfo
 
 from .conftest import HOST_CPID, MOCK_USER_INPUT
 
@@ -191,3 +192,78 @@ async def test_reauth_flow_unique_id_mismatch(
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "unique_id_mismatch"
     assert mock_config_entry.data == MOCK_USER_INPUT
+
+
+ADDON_INPUT = {
+    CONF_HOST: "1a2b3c4d-boinc",
+    CONF_PORT: 31416,
+    CONF_PASSWORD: "addon-password",
+}
+
+HASSIO_DISCOVERY = HassioServiceInfo(
+    config={**ADDON_INPUT, "addon": "BOINC"},
+    name="BOINC",
+    slug="1a2b3c4d_boinc",
+    uuid="5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b",
+)
+
+
+@pytest.mark.usefixtures("mock_boinc_client")
+async def test_hassio_flow(hass: HomeAssistant, mock_setup_entry: AsyncMock) -> None:
+    """Test setting up the BOINC client announced by the BOINC app."""
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_HASSIO}, data=HASSIO_DISCOVERY
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "hassio_confirm"
+    assert result["description_placeholders"]["addon"] == "BOINC"
+
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == "cruncher"
+    assert result["data"] == ADDON_INPUT
+    assert result["result"].unique_id == HOST_CPID
+    assert len(mock_setup_entry.mock_calls) == 1
+
+
+@pytest.mark.usefixtures("mock_boinc_client", "mock_setup_entry")
+async def test_hassio_flow_already_configured(
+    hass: HomeAssistant, mock_config_entry: MockConfigEntry
+) -> None:
+    """Test the BOINC app updates the entry of a client already set up."""
+    mock_config_entry.add_to_hass(hass)
+
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_HASSIO}, data=HASSIO_DISCOVERY
+    )
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+    assert mock_config_entry.data == ADDON_INPUT
+
+
+@pytest.mark.parametrize(
+    ("side_effect", "reason"),
+    [
+        pytest.param(BOINCAuthError, "invalid_auth", id="invalid_auth"),
+        pytest.param(BOINCConnectionError, "cannot_connect", id="cannot_connect"),
+        pytest.param(RuntimeError, "unknown", id="unknown"),
+    ],
+)
+@pytest.mark.usefixtures("mock_setup_entry")
+async def test_hassio_flow_errors(
+    hass: HomeAssistant,
+    mock_boinc_client: MagicMock,
+    side_effect: type[Exception],
+    reason: str,
+) -> None:
+    """Test the discovery aborts when the announced client does not answer."""
+    mock_boinc_client.authorize.side_effect = side_effect
+
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_HASSIO}, data=HASSIO_DISCOVERY
+    )
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == reason
