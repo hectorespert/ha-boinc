@@ -28,14 +28,16 @@ CI also runs `hassfest` and the HACS validator (`.github/workflows/validate.yaml
 - **`coordinator.py`**:
   - `_async_setup` connects, authorizes and fetches `host_info` once. `host_info["domain_name"]` names the device.
   - `_async_update_data` polls `get_cc_status` and `get_results` every 60 s into a `BoincData` dataclass. It reconnects and re-authorizes when `client.connected` is false, so a BOINC client restart recovers without reloading the entry.
-  - `BOINCAuthError` becomes `ConfigEntryAuthFailed`, and any other `BOINCError` becomes `UpdateFailed`. Both carry a `translation_key` that must exist under `exceptions` in `translations/en.json`. `ConfigEntryAuthFailed` makes Home Assistant start the reauth flow, and the coordinator stops polling until the entry is reloaded.
+  - `BOINCAuthError` becomes `ConfigEntryAuthFailed`, and any other `BOINCError` becomes `UpdateFailed`. Both carry a `translation_key` that must exist under `exceptions` in the translation files. `ConfigEntryAuthFailed` makes Home Assistant start the reauth flow, and the coordinator stops polling until the entry is reloaded.
 - **`entity.py`**: `BoincEntity` is the base class. Each entity's unique ID is `f"{entry.unique_id}_{key}"`, and the device identifier is the entry's unique ID.
 - **`config_flow.py`**: the schemas use `probatio`, Home Assistant's schema library, not `voluptuous`. Both steps check the connection with `_async_get_host_info`.
   - The user step asks for the host, port and password. It aborts on a duplicate host and port, then uses `host_info["host_cpid"]` as the config entry's unique ID.
   - The reauth step asks only for the password. It aborts with `unique_id_mismatch` if another computer answers at the entry's address, and otherwise updates the password and reloads the entry.
 - **`sensor.py`**: entities compute their values from `coordinator.data`. "Running tasks" counts results whose `active_task.active_task_state == ActiveTaskState.EXECUTING`.
 
-To add an entity, also add its name under `entity.<platform>.<key>` in `translations/en.json` and its icon in `icons.json`. Then regenerate the snapshot.
+To add an entity, also add its name under `entity.<platform>.<key>` in the translation files and its icon in `icons.json`. Then regenerate the snapshot.
+
+The translation files are `translations/en.json` and `translations/es.json`, in Spanish as spoken in Spain. Every user-facing string goes in both, with the same keys and placeholders. There is no `strings.json`: `en.json` is the source.
 
 ## Tests
 
