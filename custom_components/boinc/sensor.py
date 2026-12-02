@@ -118,6 +118,18 @@ def _is_compute_error(result: Result, cc_status: CcStatus) -> bool:
     return result["state"] == ResultState.COMPUTE_ERROR
 
 
+def _is_aborted(result: Result, cc_status: CcStatus) -> bool:
+    """Return whether a task was aborted.
+
+    These are the tasks the BOINC Manager shows as Aborted, following
+    result_description() in clientgui/MainDocument.cpp of BOINC: aborted by the
+    user or the project, or by the BOINC client, for example because the task
+    did not start before its deadline or exceeded a limit. BOINC reports them to
+    their project like finished tasks.
+    """
+    return result["state"] == ResultState.ABORTED
+
+
 def _count(predicate: Callable[[Result, CcStatus], bool]) -> Callable[[BoincData], int]:
     """Return a function that counts the tasks that match a predicate."""
 
@@ -164,6 +176,12 @@ SENSORS: tuple[BoincSensorEntityDescription, ...] = (
         translation_key="compute_error_tasks",
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=_count(_is_compute_error),
+    ),
+    BoincSensorEntityDescription(
+        key="aborted_tasks",
+        translation_key="aborted_tasks",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=_count(_is_aborted),
     ),
 )
 

@@ -15,6 +15,9 @@
       },
       "compute_error_tasks": {
         "default": "mdi:alert-circle-outline"
+      },
+      "aborted_tasks": {
+        "default": "mdi:close-circle-outline"
       }
     }
   }

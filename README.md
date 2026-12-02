@@ -63,6 +63,8 @@ The integration creates a device for each BOINC client, named after the computer
 
 - **Tasks with computation errors**: the number of tasks that failed while BOINC computed them, as the BOINC Manager shows them with **Computation error**. BOINC reports them to their project like finished tasks, and removes them once the project acknowledges them. Tasks that failed to download or upload, or were aborted, are not counted.
 
+- **Aborted tasks**: the number of tasks that were aborted before they finished, as the BOINC Manager shows them with **Aborted**. You or the project can abort a task, and the BOINC client aborts one that didn't start before its deadline or exceeded its run time, memory or disk limit. BOINC reports them to their project like finished tasks, and removes them once the project acknowledges them.
+
 ## Data updates
 
 The integration polls the BOINC client every 60 seconds. It keeps the connection open between updates and connects again if the BOINC client restarts.
