@@ -12,6 +12,9 @@
       },
       "ready_to_report_tasks": {
         "default": "mdi:check-circle-outline"
+      },
+      "compute_error_tasks": {
+        "default": "mdi:alert-circle-outline"
       }
     }
   }

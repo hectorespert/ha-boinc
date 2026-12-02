@@ -159,6 +159,7 @@ async def test_running_tasks_not_counted(
 WAITING_TASKS_ENTITY_ID = "sensor.cruncher_waiting_tasks"
 SUSPENDED_TASKS_ENTITY_ID = "sensor.cruncher_suspended_tasks"
 READY_TO_REPORT_TASKS_ENTITY_ID = "sensor.cruncher_tasks_ready_to_report"
+COMPUTE_ERROR_TASKS_ENTITY_ID = "sensor.cruncher_tasks_with_computation_errors"
 
 GPU_RESOURCES = "1 CPU + 1 NVIDIA GPU"
 
@@ -329,3 +330,43 @@ async def test_ready_to_report_tasks(
     await hass.async_block_till_done()
 
     assert hass.states.get(READY_TO_REPORT_TASKS_ENTITY_ID).state == expected
+
+
+@pytest.mark.parametrize(
+    ("updates", "expected"),
+    [
+        pytest.param({}, "1", id="compute_error"),
+        pytest.param({"got_server_ack": True}, "1", id="acknowledged"),
+        pytest.param({"state": ResultState.FILES_UPLOADED}, "0", id="ready_to_report"),
+        pytest.param({"state": ResultState.FILES_UPLOADING}, "0", id="upload_failed"),
+        pytest.param(
+            {"state": ResultState.FILES_DOWNLOADING}, "0", id="download_failed"
+        ),
+        pytest.param({"state": ResultState.ABORTED}, "0", id="aborted"),
+    ],
+)
+async def test_compute_error_tasks(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_boinc_client: MagicMock,
+    updates: dict[str, Any],
+    expected: str,
+) -> None:
+    """Test a task counts as a computation error as the BOINC Manager shows it."""
+    mock_boinc_client.get_results.return_value = [
+        {
+            "name": "task",
+            "project_url": "https://einsteinathome.org/",
+            "state": ResultState.COMPUTE_ERROR,
+            "ready_to_report": True,
+            "suspended_via_gui": False,
+            "project_suspended_via_gui": False,
+            "got_server_ack": False,
+            **updates,
+        }
+    ]
+    mock_config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert hass.states.get(COMPUTE_ERROR_TASKS_ENTITY_ID).state == expected
