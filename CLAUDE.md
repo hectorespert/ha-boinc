@@ -1,0 +1,60 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+A Home Assistant custom integration (`custom_components/boinc`, domain `boinc`) that polls a BOINC client over its GUI RPC protocol using the `aioboinc` library. It is distributed through HACS as a ZIP release, and the minimum Home Assistant version is 2026.10.
+
+## Commands
+
+```bash
+python3.14 -m venv .venv
+.venv/bin/pip install --group test --group lint     # PEP 735 dependency groups in pyproject.toml
+
+.venv/bin/pytest -W error                            # CI runs with -W error, so warnings fail
+.venv/bin/pytest tests/test_sensor.py::test_sensors  # single test
+.venv/bin/pytest -k invalid_auth                     # parametrized cases have ids
+.venv/bin/pytest --snapshot-update                   # regenerate tests/snapshots/*.ambr (syrupy)
+
+.venv/bin/ruff check . && .venv/bin/ruff format --check .
+```
+
+CI also runs `hassfest` and the HACS validator (`.github/workflows/validate.yaml`). You can't run these locally. They check `manifest.json`, `hacs.json`, `translations/en.json` and `icons.json` against Home Assistant's rules.
+
+## Architecture
+
+- **`__init__.py`** builds one long-lived `aioboinc.RPCClient` per config entry, registers `client.close` with `entry.async_on_unload`, and stores the `BoincCoordinator` in `entry.runtime_data` (typed as `BoincConfigEntry = ConfigEntry[BoincCoordinator]`).
+- **`coordinator.py`**:
+  - `_async_setup` connects, authorizes and fetches `host_info` once. `host_info["domain_name"]` names the device.
+  - `_async_update_data` polls `get_cc_status` and `get_results` every 60 s into a `BoincData` dataclass. It reconnects and re-authorizes when `client.connected` is false, so a BOINC client restart recovers without reloading the entry.
+  - `BOINCAuthError` becomes `ConfigEntryAuthFailed`, and any other `BOINCError` becomes `UpdateFailed`. Both carry a `translation_key` that must exist under `exceptions` in `translations/en.json`. `ConfigEntryAuthFailed` makes Home Assistant start the reauth flow, and the coordinator stops polling until the entry is reloaded.
+- **`entity.py`**: `BoincEntity` is the base class. Each entity's unique ID is `f"{entry.unique_id}_{key}"`, and the device identifier is the entry's unique ID.
+- **`config_flow.py`**: the schemas use `probatio`, Home Assistant's schema library, not `voluptuous`. Both steps check the connection with `_async_get_host_info`.
+  - The user step asks for the host, port and password. It aborts on a duplicate host and port, then uses `host_info["host_cpid"]` as the config entry's unique ID.
+  - The reauth step asks only for the password. It aborts with `unique_id_mismatch` if another computer answers at the entry's address, and otherwise updates the password and reloads the entry.
+- **`sensor.py`**: entities compute their values from `coordinator.data`. "Running tasks" counts results whose `active_task.active_task_state == ActiveTaskState.EXECUTING`.
+
+To add an entity, also add its name under `entity.<platform>.<key>` in `translations/en.json` and its icon in `icons.json`. Then regenerate the snapshot.
+
+## Tests
+
+The tests use `pytest-homeassistant-custom-component`. `tests/conftest.py` provides:
+
+- `mock_boinc_client`: patches `RPCClient` where `custom_components.boinc` and `custom_components.boinc.config_flow` import it. If another module imports `RPCClient`, add a patch for it there too. The mock returns the JSON fixtures in `tests/fixtures/`, and its `connect` side effect sets `client.connected = True`.
+- `init_integration`: sets up a config entry titled `cruncher`, so entity IDs look like `sensor.cruncher_running_tasks`.
+- `snapshot`: uses Home Assistant's syrupy extension. `snapshot_platform` checks the entities against `tests/snapshots/`.
+
+## Versioning and release
+
+- The `aioboinc` version is pinned in both `pyproject.toml` (the `test` group) and `manifest.json` `requirements`. Keep the two in sync. Dependabot may bump only one of them.
+- The release workflow fails if the GitHub release tag doesn't equal `manifest.json` `version`, written without a `v` prefix. It zips the contents of `custom_components/boinc` with `manifest.json` at the ZIP root, and uploads the file as `boinc.zip`, the name `hacs.json` expects.
+- User-facing behavior is documented in `README.md`. Update it when you add entities or change setup.
+
+## Commits and pull requests
+
+Credit Claude with an `Assisted-by:` trailer, never `Co-Authored-By:`, in both commit messages and pull request descriptions. Don't add a `Claude-Session:` trailer.
+
+```
+Assisted-by: Claude Opus 5.5 <noreply@anthropic.com>
+```
