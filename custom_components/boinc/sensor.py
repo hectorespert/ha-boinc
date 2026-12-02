@@ -92,6 +92,22 @@ def _is_waiting(result: Result, cc_status: CcStatus) -> bool:
     )
 
 
+def _is_ready_to_report(result: Result, cc_status: CcStatus) -> bool:
+    """Return whether a task is finished and waits to be reported to its project.
+
+    These are the tasks the BOINC Manager shows as ready to report, following
+    result_description() in clientgui/MainDocument.cpp of BOINC: their files are
+    uploaded, and the project has not acknowledged the report yet. Tasks that
+    ended in an error or were aborted are reported too, but the BOINC Manager
+    shows them as such, so they are not counted.
+    """
+    return (
+        result["state"] in (ResultState.FILES_UPLOADED, ResultState.UPLOAD_FAILED)
+        and result["ready_to_report"]
+        and not result["got_server_ack"]
+    )
+
+
 def _count(predicate: Callable[[Result, CcStatus], bool]) -> Callable[[BoincData], int]:
     """Return a function that counts the tasks that match a predicate."""
 
@@ -126,6 +142,12 @@ SENSORS: tuple[BoincSensorEntityDescription, ...] = (
         translation_key="suspended_tasks",
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=_count(_is_suspended),
+    ),
+    BoincSensorEntityDescription(
+        key="ready_to_report_tasks",
+        translation_key="ready_to_report_tasks",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=_count(_is_ready_to_report),
     ),
 )
 

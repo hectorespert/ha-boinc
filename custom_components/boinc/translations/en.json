@@ -45,6 +45,9 @@
       },
       "suspended_tasks": {
         "name": "Suspended tasks"
+      },
+      "ready_to_report_tasks": {
+        "name": "Tasks ready to report"
       }
     }
   },
