@@ -6,7 +6,7 @@ from aioboinc import BOINCAuthError, BOINCConnectionError
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from homeassistant.config_entries import ConfigEntryState
+from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
 from homeassistant.core import HomeAssistant
 
 
@@ -31,9 +31,7 @@ async def test_load_unload_entry(
     ("method", "side_effect"),
     [
         pytest.param("connect", BOINCConnectionError, id="cannot_connect"),
-        pytest.param("authorize", BOINCAuthError, id="invalid_auth"),
         pytest.param("get_host_info", BOINCConnectionError, id="host_info"),
-        pytest.param("get_cc_status", BOINCAuthError, id="update_invalid_auth"),
         pytest.param("get_results", BOINCConnectionError, id="update_cannot_connect"),
     ],
 )
@@ -53,3 +51,33 @@ async def test_setup_retry(
 
     assert mock_config_entry.state is ConfigEntryState.SETUP_RETRY
     mock_boinc_client.close.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    "method",
+    [
+        pytest.param("authorize", id="setup"),
+        pytest.param("get_cc_status", id="update"),
+    ],
+)
+async def test_setup_auth_failed(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_boinc_client: MagicMock,
+    method: str,
+) -> None:
+    """Test a rejected password fails the setup and starts a reauth flow."""
+    getattr(mock_boinc_client, method).side_effect = BOINCAuthError
+    mock_config_entry.add_to_hass(hass)
+
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert mock_config_entry.state is ConfigEntryState.SETUP_ERROR
+    mock_boinc_client.close.assert_called_once()
+
+    flows = hass.config_entries.flow.async_progress()
+    assert len(flows) == 1
+    assert flows[0]["step_id"] == "reauth_confirm"
+    assert flows[0]["context"]["source"] == SOURCE_REAUTH
+    assert flows[0]["context"]["entry_id"] == mock_config_entry.entry_id

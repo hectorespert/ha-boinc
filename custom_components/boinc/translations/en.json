@@ -1,7 +1,9 @@
 {
   "config": {
     "abort": {
-      "already_configured": "Service is already configured"
+      "already_configured": "Service is already configured",
+      "reauth_successful": "Re-authentication was successful",
+      "unique_id_mismatch": "The BOINC client at this address is a different computer than the one this entry was set up for."
     },
     "error": {
       "cannot_connect": "Failed to connect",
@@ -9,6 +11,16 @@
       "unknown": "Unexpected error"
     },
     "step": {
+      "reauth_confirm": {
+        "title": "Authentication failed",
+        "description": "The BOINC client at {host}:{port} rejected the GUI RPC password. Enter the current password.",
+        "data": {
+          "password": "Password"
+        },
+        "data_description": {
+          "password": "The GUI RPC password, found in the gui_rpc_auth.cfg file in the BOINC data directory."
+        }
+      },
       "user": {
         "data": {
           "host": "Host",

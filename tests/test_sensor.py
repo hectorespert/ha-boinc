@@ -31,21 +31,13 @@ async def test_sensors(
 
 
 @pytest.mark.usefixtures("init_integration")
-@pytest.mark.parametrize(
-    "side_effect",
-    [
-        pytest.param(BOINCConnectionError, id="cannot_connect"),
-        pytest.param(BOINCAuthError, id="invalid_auth"),
-    ],
-)
 async def test_sensors_unavailable(
     hass: HomeAssistant,
     freezer: FrozenDateTimeFactory,
     mock_boinc_client: MagicMock,
-    side_effect: type[Exception],
 ) -> None:
     """Test the sensors become unavailable when the BOINC client fails, and recover."""
-    mock_boinc_client.get_results.side_effect = side_effect
+    mock_boinc_client.get_results.side_effect = BOINCConnectionError
     freezer.tick(timedelta(seconds=60))
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
@@ -58,6 +50,34 @@ async def test_sensors_unavailable(
     await hass.async_block_till_done()
 
     assert hass.states.get(RUNNING_TASKS_ENTITY_ID).state == "2"
+
+
+async def test_sensors_auth_failed(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    mock_boinc_client: MagicMock,
+    init_integration: MockConfigEntry,
+) -> None:
+    """Test a rejected password makes the sensors unavailable and starts reauth."""
+    mock_boinc_client.connected = False
+    mock_boinc_client.authorize.side_effect = BOINCAuthError
+    freezer.tick(timedelta(seconds=60))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+
+    assert hass.states.get(RUNNING_TASKS_ENTITY_ID).state == STATE_UNAVAILABLE
+
+    flows = hass.config_entries.flow.async_progress()
+    assert len(flows) == 1
+    assert flows[0]["step_id"] == "reauth_confirm"
+    assert flows[0]["context"]["entry_id"] == init_integration.entry_id
+
+    # The coordinator stops polling until the password is fixed
+    freezer.tick(timedelta(seconds=60))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+
+    assert mock_boinc_client.authorize.call_count == 2
 
 
 @pytest.mark.usefixtures("init_integration")
