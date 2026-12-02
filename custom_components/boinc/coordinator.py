@@ -9,6 +9,7 @@ from aioboinc import BOINCAuthError, BOINCError, CcStatus, HostInfo, Result, RPC
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import DOMAIN
@@ -59,7 +60,7 @@ class BoincCoordinator(DataUpdateCoordinator[BoincData]):
             await self._async_connect()
             self.host_info = await self.client.get_host_info()
         except BOINCAuthError as err:
-            raise UpdateFailed(
+            raise ConfigEntryAuthFailed(
                 translation_domain=DOMAIN, translation_key="invalid_auth"
             ) from err
         except BOINCError as err:
@@ -74,7 +75,7 @@ class BoincCoordinator(DataUpdateCoordinator[BoincData]):
             cc_status = await self.client.get_cc_status()
             results = await self.client.get_results()
         except BOINCAuthError as err:
-            raise UpdateFailed(
+            raise ConfigEntryAuthFailed(
                 translation_domain=DOMAIN, translation_key="invalid_auth"
             ) from err
         except BOINCError as err:
