@@ -1,0 +1,25 @@
+# serializer version: 1
+# name: test_diagnostics
+  dict({
+    'cc_status': dict({
+      'gpu_mode': 2,
+      'gpu_suspend_reason': 0,
+      'task_mode': 2,
+      'task_suspend_reason': 0,
+    }),
+    'host_info': dict({
+      'coprocs': dict({
+        'NVIDIA': dict({
+          'count': 1,
+          'name': 'NVIDIA GeForce RTX 3060',
+        }),
+      }),
+      'p_model': 'Intel(R) Core(TM) i7-8700 CPU @ 3.20GHz',
+    }),
+    'version': dict({
+      'major': 8,
+      'minor': 2,
+      'release': 4,
+    }),
+  })
+# ---
