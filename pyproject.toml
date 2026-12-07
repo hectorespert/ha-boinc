@@ -1,6 +1,6 @@
 [project]
 name = "ha-boinc"
-version = "0.4.0"
+version = "0.5.0"
 description = "BOINC integration for Home Assistant"
 license = "Apache-2.0"
 requires-python = ">=3.14"
