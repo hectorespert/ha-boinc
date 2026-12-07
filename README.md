@@ -67,7 +67,9 @@ You don't need to reconfigure the BOINC client of the BOINC app: the app sends i
 
 ## Supported functionality
 
-The integration creates a device for each BOINC client, named after the computer it runs on, with the following entities.
+The integration creates a device for each BOINC client, named after the computer it runs on. The device page shows the version of the BOINC client as its firmware, and the CPU of the computer as its hardware. The version is read when the integration starts, so after you upgrade BOINC, it shows the new version once you restart Home Assistant or reload the integration.
+
+The device has the following entities.
 
 ### Sensors
 

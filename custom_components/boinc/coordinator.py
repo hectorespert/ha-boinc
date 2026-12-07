@@ -14,6 +14,7 @@ from aioboinc import (
     Mode,
     Result,
     RPCClient,
+    Version,
 )
 
 from homeassistant.config_entries import ConfigEntry
@@ -43,6 +44,8 @@ class BoincCoordinator(DataUpdateCoordinator[BoincData]):
 
     config_entry: BoincConfigEntry
     host_info: HostInfo
+    # Read once, so a BOINC upgrade shows after the entry reloads
+    version: Version
 
     def __init__(
         self, hass: HomeAssistant, entry: BoincConfigEntry, client: RPCClient
@@ -68,6 +71,7 @@ class BoincCoordinator(DataUpdateCoordinator[BoincData]):
         try:
             await self._async_connect()
             self.host_info = await self.client.get_host_info()
+            self.version = await self.client.exchange_versions()
         except BOINCAuthError as err:
             raise ConfigEntryAuthFailed(
                 translation_domain=DOMAIN, translation_key="invalid_auth"

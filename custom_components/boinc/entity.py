@@ -21,7 +21,14 @@ class BoincEntity(CoordinatorEntity[BoincCoordinator]):
         if TYPE_CHECKING:
             assert unique_id is not None
         self._attr_unique_id = f"{unique_id}_{key}"
+        version = coordinator.version
+        # The device is the BOINC client, not the computer: p_vendor is the
+        # maker of the CPU, so the CPU goes in hw_version instead.
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, unique_id)},
             name=coordinator.host_info["domain_name"],
+            manufacturer="BOINC",
+            model="BOINC client",
+            sw_version=f"{version['major']}.{version['minor']}.{version['release']}",
+            hw_version=coordinator.host_info.get("p_model") or None,
         )
