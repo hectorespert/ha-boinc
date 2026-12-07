@@ -1,0 +1,31 @@
+# serializer version: 1
+# name: test_device_info
+  DeviceRegistryEntrySnapshot({
+    'area_id': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'configuration_url': None,
+    'connections': set({
+    }),
+    'disabled_by': None,
+    'entry_type': None,
+    'hw_version': 'Intel(R) Core(TM) i7-8700 CPU @ 3.20GHz',
+    'id': <ANY>,
+    'identifiers': set({
+      tuple(
+        'boinc',
+        '0123456789abcdef0123456789abcdef',
+      ),
+    }),
+    'labels': set({
+    }),
+    'manufacturer': 'BOINC',
+    'model': 'BOINC client',
+    'model_id': None,
+    'name': 'cruncher',
+    'name_by_user': None,
+    'serial_number': None,
+    'sw_version': '8.2.4',
+    'via_device_id': None,
+  })
+# ---

@@ -5,9 +5,47 @@ from unittest.mock import MagicMock
 from aioboinc import BOINCAuthError, BOINCConnectionError
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
+from syrupy.assertion import SnapshotAssertion
 
+from custom_components.boinc.const import DOMAIN
 from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
+
+from .conftest import HOST_CPID
+
+
+async def test_device_info(
+    device_registry: dr.DeviceRegistry,
+    snapshot: SnapshotAssertion,
+    init_integration: MockConfigEntry,
+) -> None:
+    """Test the device of a BOINC client."""
+    device = device_registry.async_get_device_by_identifier(
+        (DOMAIN, HOST_CPID), init_integration.entry_id
+    )
+
+    assert device == snapshot
+
+
+async def test_device_info_no_cpu_model(
+    hass: HomeAssistant,
+    device_registry: dr.DeviceRegistry,
+    mock_config_entry: MockConfigEntry,
+    mock_boinc_client: MagicMock,
+) -> None:
+    """Test the device has no hardware version when BOINC doesn't know the CPU."""
+    mock_boinc_client.get_host_info.return_value["p_model"] = ""
+    mock_config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    device = device_registry.async_get_device_by_identifier(
+        (DOMAIN, HOST_CPID), mock_config_entry.entry_id
+    )
+
+    assert device is not None
+    assert device.hw_version is None
 
 
 async def test_load_unload_entry(
@@ -32,6 +70,7 @@ async def test_load_unload_entry(
     [
         pytest.param("connect", BOINCConnectionError, id="cannot_connect"),
         pytest.param("get_host_info", BOINCConnectionError, id="host_info"),
+        pytest.param("exchange_versions", BOINCConnectionError, id="version"),
         pytest.param("get_results", BOINCConnectionError, id="update_cannot_connect"),
     ],
 )

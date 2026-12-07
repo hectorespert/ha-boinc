@@ -85,6 +85,11 @@ def mock_boinc_client() -> Generator[MagicMock]:
 
         client.connect.side_effect = connect
         client.get_host_info.return_value = load_fixture("host_info.json")
+        client.exchange_versions.return_value = {
+            "major": 8,
+            "minor": 2,
+            "release": 4,
+        }
         client.get_cc_status.return_value = load_fixture("cc_status.json")
         client.get_results.return_value = load_fixture("results.json")
         yield client
