@@ -85,9 +85,19 @@ The device has the following entities.
 
 - **Aborted tasks**: the number of tasks that were aborted before they finished, as the BOINC Manager shows them with **Aborted**. You or the project can abort a task, and the BOINC client aborts one that didn't start before its deadline or exceeded its run time, memory or disk limit. BOINC reports them to their project like finished tasks, and removes them once the project acknowledges them.
 
+- **Suspend reason**: why the BOINC client suspended computing, as the BOINC Manager shows it after **Computing suspended**, or **Not suspended**. For example **User request** when you turned off the **Computing** switch, **Computer is in use** or **Time of day** when your BOINC computing preferences pause it, or **CPU is busy** when other programs use the CPU. If you limit the CPU time BOINC uses, BOINC pauses many times a second to stay under the limit, and these pauses don't count. The sensor is in the **Diagnostic** section of the device page.
+
+- **GPU suspend reason**: why the BOINC client suspended the tasks that use a GPU. It is the reason of **Suspend reason** if computing is suspended, and otherwise **User request** when you turned off the **GPU computing** switch, **Computer is in use** when your preferences don't allow using the GPU while you use the computer, or **An exclusive app is running**. The sensor only exists if the BOINC client found a GPU, and is in the **Diagnostic** section of the device page.
+
+### Binary sensors
+
+- **Suspended**: on when the BOINC client suspended computing, for any of the reasons that **Suspend reason** shows. When the **Computing** switch is on but this sensor is on too, your BOINC computing preferences pause it. When it is off but **Running tasks** is `0`, the BOINC client has no task to compute.
+
+- **GPU suspended**: on when the BOINC client suspended the tasks that use a GPU, also because computing is suspended. The sensor only exists if the BOINC client found a GPU.
+
 ### Switches
 
-- **Computing**: whether the BOINC client may compute, as set in the **Activity** menu of the BOINC Manager. It is off when the BOINC client is set to **Suspend**, and on when it is set to **Run always** or **Run based on preferences**. Turning it off suspends computing, and turning it on sets the BOINC client to **Run based on preferences**, so your BOINC computing preferences, such as not computing while you use the computer, still apply. The switch stays on when BOINC pauses because of those preferences: use the **Running tasks** sensor to see whether tasks are actually running.
+- **Computing**: whether the BOINC client may compute, as set in the **Activity** menu of the BOINC Manager. It is off when the BOINC client is set to **Suspend**, and on when it is set to **Run always** or **Run based on preferences**. Turning it off suspends computing, and turning it on sets the BOINC client to **Run based on preferences**, so your BOINC computing preferences, such as not computing while you use the computer, still apply. The switch stays on when BOINC pauses because of those preferences: use the **Suspended** binary sensor to see whether BOINC is paused, and **Suspend reason** to see why.
 
   Suspending computing pauses the tasks right away. Work done since a task last saved its progress, at its last checkpoint, is computed again when it resumes. The BOINC client keeps running, downloading and uploading tasks.
 
@@ -103,7 +113,7 @@ The device has the following entities.
         entity_id: switch.cruncher_computing
   ```
 
-- **GPU computing**: whether the BOINC client may use the GPU, as set in the **Activity** menu of the BOINC Manager. It works like **Computing**, but only for the tasks that use a GPU: turning it off suspends them, and tasks that only use the CPU keep running. Turning off **Computing** suspends the GPU tasks too, whatever this switch says. The switch only exists if the BOINC client found a GPU on the computer. If you add a GPU later, reload the integration.
+- **GPU computing**: whether the BOINC client may use the GPU, as set in the **Activity** menu of the BOINC Manager. It works like **Computing**, but only for the tasks that use a GPU: turning it off suspends them, and tasks that only use the CPU keep running. Turning off **Computing** suspends the GPU tasks too, whatever this switch says. The switch only exists if the BOINC client found a GPU on the computer. If you add a GPU later, reload the integration, and the GPU switch and sensors appear.
 
 ## Data updates
 

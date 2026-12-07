@@ -38,6 +38,29 @@ class BoincData:
     cc_status: CcStatus
     results: list[Result]
 
+    @property
+    def suspend_reason(self) -> int:
+        """Return why the BOINC client doesn't compute, or NOT_SUSPENDED.
+
+        The client reports CPU_THROTTLE, the pauses of a CPU time limit, as
+        NOT_SUSPENDED (handle_get_cc_status() in client/gui_rpc_server_ops.cpp).
+        """
+        return self.cc_status["task_suspend_reason"]
+
+    @property
+    def gpu_suspend_reason(self) -> int:
+        """Return why the BOINC client doesn't use the GPU, or NOT_SUSPENDED.
+
+        The client only updates gpu_suspend_reason while computing isn't
+        suspended (check_suspend_processing() in client/cs_prefs.cpp), so the
+        reason computing is suspended goes first, as in result_description() in
+        clientgui/MainDocument.cpp.
+        """
+        return (
+            self.cc_status["task_suspend_reason"]
+            or self.cc_status["gpu_suspend_reason"]
+        )
+
 
 class BoincCoordinator(DataUpdateCoordinator[BoincData]):
     """Poll a BOINC client."""

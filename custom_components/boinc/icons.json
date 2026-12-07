@@ -1,5 +1,16 @@
 {
   "entity": {
+    "binary_sensor": {
+      "suspended": {
+        "default": "mdi:play-circle",
+        "state": {
+          "on": "mdi:pause-circle"
+        }
+      },
+      "gpu_suspended": {
+        "default": "mdi:expansion-card"
+      }
+    },
     "sensor": {
       "running_tasks": {
         "default": "mdi:play-circle-outline"
@@ -18,6 +29,15 @@
       },
       "aborted_tasks": {
         "default": "mdi:close-circle-outline"
+      },
+      "suspend_reason": {
+        "default": "mdi:pause-circle-outline",
+        "state": {
+          "not_suspended": "mdi:play-circle-outline"
+        }
+      },
+      "gpu_suspend_reason": {
+        "default": "mdi:expansion-card"
       }
     },
     "switch": {

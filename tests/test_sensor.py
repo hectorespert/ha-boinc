@@ -21,7 +21,7 @@ from pytest_homeassistant_custom_component.common import (
 )
 from syrupy.assertion import SnapshotAssertion
 
-from homeassistant.const import STATE_UNAVAILABLE, Platform
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
@@ -167,6 +167,8 @@ SUSPENDED_TASKS_ENTITY_ID = "sensor.cruncher_suspended_tasks"
 READY_TO_REPORT_TASKS_ENTITY_ID = "sensor.cruncher_tasks_ready_to_report"
 COMPUTE_ERROR_TASKS_ENTITY_ID = "sensor.cruncher_tasks_with_computation_errors"
 ABORTED_TASKS_ENTITY_ID = "sensor.cruncher_aborted_tasks"
+SUSPEND_REASON_ENTITY_ID = "sensor.cruncher_suspend_reason"
+GPU_SUSPEND_REASON_ENTITY_ID = "sensor.cruncher_gpu_suspend_reason"
 
 GPU_RESOURCES = "1 CPU + 1 NVIDIA GPU"
 
@@ -414,3 +416,75 @@ async def test_aborted_tasks(
     await hass.async_block_till_done()
 
     assert hass.states.get(ABORTED_TASKS_ENTITY_ID).state == expected
+
+
+async def test_no_gpu_suspend_reason(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_boinc_client: MagicMock,
+) -> None:
+    """Test there is no GPU suspend reason on a computer without a GPU."""
+    mock_boinc_client.get_host_info.return_value["coprocs"] = {}
+    mock_config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert hass.states.get(SUSPEND_REASON_ENTITY_ID) is not None
+    assert hass.states.get(GPU_SUSPEND_REASON_ENTITY_ID) is None
+
+
+@pytest.mark.parametrize(
+    ("suspend_reasons", "expected"),
+    [
+        pytest.param(
+            (SuspendReason.NOT_SUSPENDED, SuspendReason.NOT_SUSPENDED),
+            ("not_suspended", "not_suspended"),
+            id="not_suspended",
+        ),
+        pytest.param(
+            (SuspendReason.NOT_SUSPENDED, SuspendReason.USER_REQ),
+            ("not_suspended", "user_request"),
+            id="gpu_suspended",
+        ),
+        # The client doesn't update gpu_suspend_reason while computing is
+        # suspended, so the reason of computing goes first
+        pytest.param(
+            (SuspendReason.TIME_OF_DAY, SuspendReason.USER_ACTIVE),
+            ("time_of_day", "time_of_day"),
+            id="computing_suspended",
+        ),
+        pytest.param(
+            (SuspendReason.USER_ACTIVE, SuspendReason.NOT_SUSPENDED),
+            ("user_active", "user_active"),
+            id="computing_suspended_stale_gpu",
+        ),
+        # A reason to suspend the network, which the client doesn't suspend
+        # computing for
+        pytest.param(
+            (SuspendReason.WIFI_STATE, SuspendReason.NOT_SUSPENDED),
+            (STATE_UNKNOWN, STATE_UNKNOWN),
+            id="unknown",
+        ),
+    ],
+)
+async def test_suspend_reason(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_boinc_client: MagicMock,
+    suspend_reasons: tuple[SuspendReason, SuspendReason],
+    expected: tuple[str, str],
+) -> None:
+    """Test the suspend reasons, of computing first for the GPU."""
+    task_suspend_reason, gpu_suspend_reason = suspend_reasons
+    mock_boinc_client.get_cc_status.return_value.update(
+        task_suspend_reason=task_suspend_reason,
+        gpu_suspend_reason=gpu_suspend_reason,
+    )
+    mock_config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert (
+        hass.states.get(SUSPEND_REASON_ENTITY_ID).state,
+        hass.states.get(GPU_SUSPEND_REASON_ENTITY_ID).state,
+    ) == expected
