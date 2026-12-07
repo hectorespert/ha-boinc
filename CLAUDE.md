@@ -40,6 +40,8 @@ CI also runs `hassfest` and the HACS validator (`.github/workflows/validate.yaml
 
 - **`switch.py`**: each switch is a `BoincSwitchEntityDescription` in `SWITCHES` for a mode of the BOINC Manager's Activity menu: "Computing" for the run mode (`task_mode`, `set_run_mode`) and "GPU computing" for the GPU mode (`gpu_mode`, `set_gpu_mode`). A switch is off only when its mode is `Mode.NEVER`. Turning it on sets `Mode.AUTO`, so the BOINC preferences still apply, and turning it off sets `Mode.NEVER`. The GPU switch is created only when `host_info["coprocs"]` is not empty, as the BOINC Manager shows the GPU modes only then.
 
+- **`diagnostics.py`**: returns only the fields the device and the switches read: the client version, `p_model`, the `count` and `name` of each GPU in `coprocs`, and the modes and suspend reasons of `cc_status`. So there is nothing to redact. The tasks are left out on purpose. When the device or a switch reads a new field, add it here too.
+
 To add an entity, also add its name under `entity.<platform>.<key>` in the translation files and its icon in `icons.json`. Then regenerate the snapshot.
 
 The translation files are `translations/en.json` and `translations/es.json`, in Spanish as spoken in Spain. Every user-facing string goes in both, with the same keys and placeholders. There is no `strings.json`: `en.json` is the source.

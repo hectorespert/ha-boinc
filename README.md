@@ -134,6 +134,10 @@ The BOINC client rejected the password. Copy the password again from the `gui_rp
 
 If the BOINC client rejects the password, for example because you changed the content of `gui_rpc_auth.cfg`, the entities become unavailable and **Settings** > **Devices & services** asks you to re-authenticate the BOINC entry. Start the re-authentication there and enter the new password from the `gui_rpc_auth.cfg` file. The integration then reloads with the new password.
 
+### Downloading diagnostics
+
+When you report a problem, attach the diagnostics of the entry: go to **Settings** > **Devices & services**, select **BOINC**, open the menu of the entry and select **Download diagnostics**. They contain the version of the BOINC client, the CPU and GPUs of the computer, and the run and GPU modes of the BOINC client and whether it is suspended. They don't contain the address, password, name or identifier of the computer, nor your tasks or projects.
+
 ## Removing the integration
 
 Go to **Settings** > **Devices & services**, select **BOINC**, open the menu of the entry and select **Delete**. No extra steps are required.
