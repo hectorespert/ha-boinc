@@ -19,6 +19,17 @@
       "aborted_tasks": {
         "default": "mdi:close-circle-outline"
       }
+    },
+    "switch": {
+      "computing": {
+        "default": "mdi:play-circle",
+        "state": {
+          "off": "mdi:pause-circle"
+        }
+      },
+      "gpu_computing": {
+        "default": "mdi:expansion-card"
+      }
     }
   }
 }

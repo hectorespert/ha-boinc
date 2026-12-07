@@ -1,15 +1,24 @@
 """Data update coordinator for the BOINC integration."""
 
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import timedelta
 import logging
-from typing import override
+from typing import Any, override
 
-from aioboinc import BOINCAuthError, BOINCError, CcStatus, HostInfo, Result, RPCClient
+from aioboinc import (
+    BOINCAuthError,
+    BOINCError,
+    CcStatus,
+    HostInfo,
+    Mode,
+    Result,
+    RPCClient,
+)
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import DOMAIN
@@ -83,3 +92,25 @@ class BoincCoordinator(DataUpdateCoordinator[BoincData]):
                 translation_domain=DOMAIN, translation_key="cannot_connect"
             ) from err
         return BoincData(cc_status=cc_status, results=results)
+
+    async def async_set_mode(
+        self,
+        set_mode_fn: Callable[[RPCClient, Mode], Awaitable[Any]],
+        mode: Mode,
+    ) -> None:
+        """Set a mode of the BOINC client, and refresh its state.
+
+        set_mode_fn is a mode setter of the client, such as set_run_mode.
+        """
+        try:
+            await self._async_connect()
+            await set_mode_fn(self.client, mode)
+        except BOINCAuthError as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="invalid_auth"
+            ) from err
+        except BOINCError as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="cannot_connect"
+            ) from err
+        await self.async_request_refresh()
