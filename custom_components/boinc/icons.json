@@ -38,6 +38,35 @@
       },
       "gpu_suspend_reason": {
         "default": "mdi:expansion-card"
+      },
+      "network_suspend_reason": {
+        "default": "mdi:lan-disconnect",
+        "state": {
+          "not_suspended": "mdi:lan-connect"
+        }
+      },
+      "computing_mode": {
+        "default": "mdi:play-circle-outline",
+        "state": {
+          "never": "mdi:pause-circle-outline"
+        }
+      },
+      "gpu_computing_mode": {
+        "default": "mdi:expansion-card"
+      },
+      "network_mode": {
+        "default": "mdi:lan-connect",
+        "state": {
+          "never": "mdi:lan-disconnect"
+        }
+      },
+      "network_status": {
+        "default": "mdi:lan",
+        "state": {
+          "online": "mdi:lan-connect",
+          "need_connection": "mdi:lan-disconnect",
+          "lookup_pending": "mdi:lan-pending"
+        }
       }
     },
     "switch": {

@@ -134,6 +134,53 @@
           "battery_heat_wait": "Waiting for the battery to cool down",
           "no_gui_keepalive": "BOINC Manager not active"
         }
+      },
+      "network_suspend_reason": {
+        "name": "Network suspend reason",
+        "state": {
+          "not_suspended": "Not suspended",
+          "user_request": "User request",
+          "user_active": "Computer is in use",
+          "time_of_day": "Time of day",
+          "exclusive_app_running": "An exclusive app is running",
+          "network_quota_exceeded": "Network transfer limit exceeded",
+          "os": "Requested by the operating system",
+          "wifi_state": "Not connected to a Wi-Fi network",
+          "no_gui_keepalive": "BOINC Manager not active"
+        }
+      },
+      "computing_mode": {
+        "name": "Computing mode",
+        "state": {
+          "always": "Always",
+          "auto": "Based on preferences",
+          "never": "Suspended"
+        }
+      },
+      "gpu_computing_mode": {
+        "name": "GPU computing mode",
+        "state": {
+          "always": "Always",
+          "auto": "Based on preferences",
+          "never": "Suspended"
+        }
+      },
+      "network_mode": {
+        "name": "Network mode",
+        "state": {
+          "always": "Always",
+          "auto": "Based on preferences",
+          "never": "Suspended"
+        }
+      },
+      "network_status": {
+        "name": "Network status",
+        "state": {
+          "online": "Communicating",
+          "need_connection": "Needs a connection",
+          "no_connection_needed": "Doesn't need a connection",
+          "lookup_pending": "Checking the connection"
+        }
       }
     },
     "switch": {

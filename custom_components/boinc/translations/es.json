@@ -134,6 +134,53 @@
           "battery_heat_wait": "Esperando a que se enfríe la batería",
           "no_gui_keepalive": "BOINC Manager inactivo"
         }
+      },
+      "network_suspend_reason": {
+        "name": "Motivo de suspensión de la red",
+        "state": {
+          "not_suspended": "Sin suspender",
+          "user_request": "Petición del usuario",
+          "user_active": "El equipo está en uso",
+          "time_of_day": "Hora del día",
+          "exclusive_app_running": "Hay una aplicación exclusiva en ejecución",
+          "network_quota_exceeded": "Límite de transferencia de red superado",
+          "os": "Solicitado por el sistema operativo",
+          "wifi_state": "Sin conexión a una red Wi-Fi",
+          "no_gui_keepalive": "BOINC Manager inactivo"
+        }
+      },
+      "computing_mode": {
+        "name": "Modo de computación",
+        "state": {
+          "always": "Siempre",
+          "auto": "Según preferencias",
+          "never": "Suspendido"
+        }
+      },
+      "gpu_computing_mode": {
+        "name": "Modo de computación en GPU",
+        "state": {
+          "always": "Siempre",
+          "auto": "Según preferencias",
+          "never": "Suspendido"
+        }
+      },
+      "network_mode": {
+        "name": "Modo de red",
+        "state": {
+          "always": "Siempre",
+          "auto": "Según preferencias",
+          "never": "Suspendido"
+        }
+      },
+      "network_status": {
+        "name": "Estado de la red",
+        "state": {
+          "online": "En comunicación",
+          "need_connection": "Necesita conexión",
+          "no_connection_needed": "No necesita conexión",
+          "lookup_pending": "Comprobando la conexión"
+        }
       }
     },
     "switch": {

@@ -89,6 +89,12 @@ The device has the following entities.
 
 - **GPU suspend reason**: why the BOINC client suspended the tasks that use a GPU. It is the reason of **Suspend reason** if computing is suspended, and otherwise **User request** when you turned off the **GPU computing** switch, **Computer is in use** when your preferences don't allow using the GPU while you use the computer, or **An exclusive app is running**. The sensor only exists if the BOINC client found a GPU, and is in the **Diagnostic** section of the device page.
 
+- **Network suspend reason**: why the BOINC client suspended its network activity, or **Not suspended**. For example **User request** when you turned off the **Network** switch, **Time of day** when your BOINC network preferences only allow some hours, or **Network transfer limit exceeded** when it reached the transfer limit of your preferences. The sensor is in the **Diagnostic** section of the device page.
+
+- **Computing mode**, **GPU computing mode** and **Network mode**: the modes of the **Activity** menu of the BOINC Manager, **Always**, **Based on preferences** or **Suspended**. The switches are on for both **Always** and **Based on preferences**: these sensors tell them apart. With **Always**, BOINC ignores your preferences, and computes even while you use the computer. If someone set a mode for a while in the BOINC Manager, they show that mode until it ends. The GPU computing mode only exists if the BOINC client found a GPU. The sensors are in the **Diagnostic** section of the device page.
+
+- **Network status**: whether the BOINC client uses the network. **Communicating** when it transferred something in the last 10 seconds, **Doesn't need a connection** when it has nothing to transfer, **Needs a connection** when it has something to transfer but couldn't connect, and **Checking the connection** while it checks whether the internet is reachable after a failure. As the integration polls every 60 seconds, it often goes between **Communicating** and **Doesn't need a connection**: look for **Needs a connection**, which means BOINC can't reach its projects. The sensor is in the **Diagnostic** section of the device page.
+
 ### Binary sensors
 
 - **Suspended**: on when the BOINC client suspended computing, for any of the reasons that **Suspend reason** shows. When the **Computing** switch is on but this sensor is on too, your BOINC computing preferences pause it. When it is off but **Running tasks** is `0`, the BOINC client has no task to compute.
@@ -148,7 +154,7 @@ If the BOINC client rejects the password, for example because you changed the co
 
 ### Downloading diagnostics
 
-When you report a problem, attach the diagnostics of the entry: go to **Settings** > **Devices & services**, select **BOINC**, open the menu of the entry and select **Download diagnostics**. They contain the version of the BOINC client, the CPU and GPUs of the computer, the run, GPU and network modes of the BOINC client, and whether it is suspended. They don't contain the address, password, name or identifier of the computer, nor your tasks or projects.
+When you report a problem, attach the diagnostics of the entry: go to **Settings** > **Devices & services**, select **BOINC**, open the menu of the entry and select **Download diagnostics**. They contain the version of the BOINC client, the CPU and GPUs of the computer, the run, GPU and network modes of the BOINC client, whether and why it is suspended, and the status of its network. They don't contain the address, password, name or identifier of the computer, nor your tasks or projects.
 
 ## Removing the integration
 
