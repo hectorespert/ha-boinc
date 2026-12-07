@@ -65,10 +65,10 @@
     },
     "switch": {
       "computing": {
-        "name": "Actividad"
+        "name": "Computación"
       },
       "gpu_computing": {
-        "name": "Actividad de la GPU"
+        "name": "Computación en GPU"
       }
     }
   },
