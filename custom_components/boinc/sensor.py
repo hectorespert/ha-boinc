@@ -7,6 +7,7 @@ from typing import override
 from aioboinc import (
     ActiveTaskState,
     CcStatus,
+    HostInfo,
     Result,
     ResultState,
     SchedulerState,
@@ -14,18 +15,43 @@ from aioboinc import (
 )
 
 from homeassistant.components.sensor import (
+    SensorDeviceClass,
     SensorEntity,
     SensorEntityDescription,
     SensorStateClass,
 )
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.typing import StateType
 
 from .coordinator import BoincConfigEntry, BoincCoordinator, BoincData
-from .entity import BoincEntity
+from .entity import BoincEntity, has_gpu
 
 PARALLEL_UPDATES = 0
+
+# The reasons the BOINC client suspends computing for, as
+# check_suspend_processing() in client/cs_prefs.cpp of BOINC returns them. The
+# others are reasons to suspend the network, or no longer used.
+SUSPEND_REASONS: dict[int, str] = {
+    SuspendReason.NOT_SUSPENDED: "not_suspended",
+    SuspendReason.USER_REQ: "user_request",
+    SuspendReason.USER_ACTIVE: "user_active",
+    SuspendReason.NO_RECENT_INPUT: "no_recent_input",
+    SuspendReason.TIME_OF_DAY: "time_of_day",
+    SuspendReason.BATTERIES: "batteries",
+    SuspendReason.CPU_USAGE: "cpu_usage",
+    SuspendReason.EXCLUSIVE_APP_RUNNING: "exclusive_app_running",
+    SuspendReason.BENCHMARKS: "benchmarks",
+    SuspendReason.INITIAL_DELAY: "initial_delay",
+    SuspendReason.OS: "os",
+    # Only on Android
+    SuspendReason.BATTERY_CHARGING: "battery_low",
+    SuspendReason.BATTERY_CHARGE_WAIT: "battery_charge_wait",
+    SuspendReason.BATTERY_OVERHEATED: "battery_overheated",
+    SuspendReason.BATTERY_HEAT_WAIT: "battery_heat_wait",
+    SuspendReason.NO_GUI_KEEPALIVE: "no_gui_keepalive",
+}
 
 
 def _is_running(result: Result, cc_status: CcStatus) -> bool:
@@ -144,6 +170,7 @@ class BoincSensorEntityDescription(SensorEntityDescription):
     """Describe a BOINC sensor."""
 
     value_fn: Callable[[BoincData], StateType]
+    exists_fn: Callable[[HostInfo], bool] = lambda host_info: True
 
 
 SENSORS: tuple[BoincSensorEntityDescription, ...] = (
@@ -183,6 +210,23 @@ SENSORS: tuple[BoincSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=_count(_is_aborted),
     ),
+    BoincSensorEntityDescription(
+        key="suspend_reason",
+        translation_key="suspend_reason",
+        device_class=SensorDeviceClass.ENUM,
+        options=list(SUSPEND_REASONS.values()),
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda data: SUSPEND_REASONS.get(data.suspend_reason),
+    ),
+    BoincSensorEntityDescription(
+        key="gpu_suspend_reason",
+        translation_key="gpu_suspend_reason",
+        device_class=SensorDeviceClass.ENUM,
+        options=list(SUSPEND_REASONS.values()),
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda data: SUSPEND_REASONS.get(data.gpu_suspend_reason),
+        exists_fn=has_gpu,
+    ),
 )
 
 
@@ -192,8 +236,11 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the BOINC sensors."""
+    coordinator = entry.runtime_data
     async_add_entities(
-        BoincSensor(entry.runtime_data, description) for description in SENSORS
+        BoincSensor(coordinator, description)
+        for description in SENSORS
+        if description.exists_fn(coordinator.host_info)
     )
 
 

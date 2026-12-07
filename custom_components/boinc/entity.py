@@ -2,11 +2,21 @@
 
 from typing import TYPE_CHECKING
 
+from aioboinc import HostInfo
+
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .coordinator import BoincCoordinator
+
+
+def has_gpu(host_info: HostInfo) -> bool:
+    """Return whether the BOINC client found a GPU.
+
+    The BOINC Manager shows the GPU modes only then.
+    """
+    return bool(host_info.get("coprocs"))
 
 
 class BoincEntity(CoordinatorEntity[BoincCoordinator]):

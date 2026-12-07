@@ -58,6 +58,22 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "suspended": {
+        "name": "Suspended",
+        "state": {
+          "off": "No",
+          "on": "Yes"
+        }
+      },
+      "gpu_suspended": {
+        "name": "GPU suspended",
+        "state": {
+          "off": "No",
+          "on": "Yes"
+        }
+      }
+    },
     "sensor": {
       "running_tasks": {
         "name": "Running tasks"
@@ -76,6 +92,48 @@
       },
       "aborted_tasks": {
         "name": "Aborted tasks"
+      },
+      "suspend_reason": {
+        "name": "Suspend reason",
+        "state": {
+          "not_suspended": "Not suspended",
+          "user_request": "User request",
+          "user_active": "Computer is in use",
+          "no_recent_input": "No recent user activity",
+          "time_of_day": "Time of day",
+          "batteries": "On batteries",
+          "cpu_usage": "CPU is busy",
+          "exclusive_app_running": "An exclusive app is running",
+          "benchmarks": "CPU benchmarks in progress",
+          "initial_delay": "Initial delay",
+          "os": "Requested by the operating system",
+          "battery_low": "Battery low",
+          "battery_charge_wait": "Waiting for the battery to charge",
+          "battery_overheated": "Battery thermal protection",
+          "battery_heat_wait": "Waiting for the battery to cool down",
+          "no_gui_keepalive": "BOINC Manager not active"
+        }
+      },
+      "gpu_suspend_reason": {
+        "name": "GPU suspend reason",
+        "state": {
+          "not_suspended": "Not suspended",
+          "user_request": "User request",
+          "user_active": "Computer is in use",
+          "no_recent_input": "No recent user activity",
+          "time_of_day": "Time of day",
+          "batteries": "On batteries",
+          "cpu_usage": "CPU is busy",
+          "exclusive_app_running": "An exclusive app is running",
+          "benchmarks": "CPU benchmarks in progress",
+          "initial_delay": "Initial delay",
+          "os": "Requested by the operating system",
+          "battery_low": "Battery low",
+          "battery_charge_wait": "Waiting for the battery to charge",
+          "battery_overheated": "Battery thermal protection",
+          "battery_heat_wait": "Waiting for the battery to cool down",
+          "no_gui_keepalive": "BOINC Manager not active"
+        }
       }
     },
     "switch": {

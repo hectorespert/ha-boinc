@@ -12,8 +12,9 @@ async def async_get_config_entry_diagnostics(
 ) -> dict[str, Any]:
     """Return diagnostics for a config entry.
 
-    Only the fields the device and the switches read are included, so there is
-    nothing to redact: no address, password, name or identifier of the computer.
+    Only the fields the device, the switches and the suspend sensors read are
+    included, so there is nothing to redact: no address, password, name or
+    identifier of the computer.
     """
     coordinator = entry.runtime_data
     host_info = coordinator.host_info

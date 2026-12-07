@@ -11,7 +11,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import BoincConfigEntry, BoincCoordinator
-from .entity import BoincEntity
+from .entity import BoincEntity, has_gpu
 
 PARALLEL_UPDATES = 1
 
@@ -37,8 +37,7 @@ SWITCHES: tuple[BoincSwitchEntityDescription, ...] = (
         translation_key="gpu_computing",
         mode_fn=lambda cc_status: cc_status["gpu_mode"],
         set_mode_fn=lambda client, mode: client.set_gpu_mode(mode),
-        # The BOINC Manager shows the GPU modes only when the computer has a GPU
-        exists_fn=lambda host_info: bool(host_info.get("coprocs")),
+        exists_fn=has_gpu,
     ),
 )
 

@@ -52,6 +52,94 @@
     'state': '1',
   })
 # ---
+# name: test_sensors[sensor.cruncher_gpu_suspend_reason-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SensorEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'not_suspended',
+        'user_request',
+        'user_active',
+        'no_recent_input',
+        'time_of_day',
+        'batteries',
+        'cpu_usage',
+        'exclusive_app_running',
+        'benchmarks',
+        'initial_delay',
+        'os',
+        'battery_low',
+        'battery_charge_wait',
+        'battery_overheated',
+        'battery_heat_wait',
+        'no_gui_keepalive',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.cruncher_gpu_suspend_reason',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'GPU suspend reason',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.ENUM: 'enum'>,
+    'original_icon': None,
+    'original_name': 'GPU suspend reason',
+    'platform': 'boinc',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'gpu_suspend_reason',
+    'unique_id': '0123456789abcdef0123456789abcdef_gpu_suspend_reason',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_sensors[sensor.cruncher_gpu_suspend_reason-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'enum',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'cruncher GPU suspend reason',
+      <SensorEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'not_suspended',
+        'user_request',
+        'user_active',
+        'no_recent_input',
+        'time_of_day',
+        'batteries',
+        'cpu_usage',
+        'exclusive_app_running',
+        'benchmarks',
+        'initial_delay',
+        'os',
+        'battery_low',
+        'battery_charge_wait',
+        'battery_overheated',
+        'battery_heat_wait',
+        'no_gui_keepalive',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.cruncher_gpu_suspend_reason',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'not_suspended',
+  })
+# ---
 # name: test_sensors[sensor.cruncher_running_tasks-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
@@ -103,6 +191,94 @@
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': '2',
+  })
+# ---
+# name: test_sensors[sensor.cruncher_suspend_reason-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SensorEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'not_suspended',
+        'user_request',
+        'user_active',
+        'no_recent_input',
+        'time_of_day',
+        'batteries',
+        'cpu_usage',
+        'exclusive_app_running',
+        'benchmarks',
+        'initial_delay',
+        'os',
+        'battery_low',
+        'battery_charge_wait',
+        'battery_overheated',
+        'battery_heat_wait',
+        'no_gui_keepalive',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.cruncher_suspend_reason',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Suspend reason',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.ENUM: 'enum'>,
+    'original_icon': None,
+    'original_name': 'Suspend reason',
+    'platform': 'boinc',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'suspend_reason',
+    'unique_id': '0123456789abcdef0123456789abcdef_suspend_reason',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_sensors[sensor.cruncher_suspend_reason-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'enum',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'cruncher Suspend reason',
+      <SensorEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'not_suspended',
+        'user_request',
+        'user_active',
+        'no_recent_input',
+        'time_of_day',
+        'batteries',
+        'cpu_usage',
+        'exclusive_app_running',
+        'benchmarks',
+        'initial_delay',
+        'os',
+        'battery_low',
+        'battery_charge_wait',
+        'battery_overheated',
+        'battery_heat_wait',
+        'no_gui_keepalive',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.cruncher_suspend_reason',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'not_suspended',
   })
 # ---
 # name: test_sensors[sensor.cruncher_suspended_tasks-entry]
