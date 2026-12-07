@@ -32,10 +32,12 @@ class Switch(NamedTuple):
 
 COMPUTING = Switch("switch.cruncher_computing", "task_mode", "set_run_mode")
 GPU_COMPUTING = Switch("switch.cruncher_gpu_computing", "gpu_mode", "set_gpu_mode")
+NETWORK = Switch("switch.cruncher_network", "network_mode", "set_network_mode")
 
 SWITCHES = [
     pytest.param(COMPUTING, id="computing"),
     pytest.param(GPU_COMPUTING, id="gpu_computing"),
+    pytest.param(NETWORK, id="network"),
 ]
 
 
@@ -67,6 +69,7 @@ async def test_no_gpu(
     await hass.async_block_till_done()
 
     assert hass.states.get(COMPUTING.entity_id) is not None
+    assert hass.states.get(NETWORK.entity_id) is not None
     assert hass.states.get(GPU_COMPUTING.entity_id) is None
 
 
@@ -86,14 +89,14 @@ async def test_state(
     expected: str,
 ) -> None:
     """Test each switch is off only when its mode is never."""
-    for switch in (COMPUTING, GPU_COMPUTING):
+    for switch in (COMPUTING, GPU_COMPUTING, NETWORK):
         mock_boinc_client.get_cc_status.return_value[switch.mode_key] = mode
     mock_config_entry.add_to_hass(hass)
     await hass.config_entries.async_setup(mock_config_entry.entry_id)
     await hass.async_block_till_done()
 
-    assert hass.states.get(COMPUTING.entity_id).state == expected
-    assert hass.states.get(GPU_COMPUTING.entity_id).state == expected
+    for switch in (COMPUTING, GPU_COMPUTING, NETWORK):
+        assert hass.states.get(switch.entity_id).state == expected
 
 
 @pytest.mark.usefixtures("init_integration")

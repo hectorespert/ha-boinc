@@ -142,6 +142,9 @@
       },
       "gpu_computing": {
         "name": "Computación en GPU"
+      },
+      "network": {
+        "name": "Red"
       }
     }
   },

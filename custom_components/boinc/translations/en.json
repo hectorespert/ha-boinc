@@ -142,6 +142,9 @@
       },
       "gpu_computing": {
         "name": "GPU computing"
+      },
+      "network": {
+        "name": "Network"
       }
     }
   },

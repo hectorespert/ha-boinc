@@ -39,6 +39,12 @@ SWITCHES: tuple[BoincSwitchEntityDescription, ...] = (
         set_mode_fn=lambda client, mode: client.set_gpu_mode(mode),
         exists_fn=has_gpu,
     ),
+    BoincSwitchEntityDescription(
+        key="network",
+        translation_key="network",
+        mode_fn=lambda cc_status: cc_status["network_mode"],
+        set_mode_fn=lambda client, mode: client.set_network_mode(mode),
+    ),
 )
 
 
@@ -57,10 +63,11 @@ async def async_setup_entry(
 
 
 class BoincSwitch(BoincEntity, SwitchEntity):
-    """Allow or suspend computing, or GPU computing, on a BOINC client.
+    """Allow or suspend computing, GPU computing or the network on a BOINC client.
 
     This is a mode of the Activity menu of the BOINC Manager: on is "Run based
-    on preferences" or "Run always", and off is "Suspend".
+    on preferences" or "Run always", or the same for the network activity, and
+    off is "Suspend".
     """
 
     entity_description: BoincSwitchEntityDescription
@@ -77,7 +84,7 @@ class BoincSwitch(BoincEntity, SwitchEntity):
     @property
     @override
     def is_on(self) -> bool:
-        """Return whether the BOINC client may compute."""
+        """Return whether the mode is not Suspend."""
         return (
             self.entity_description.mode_fn(self.coordinator.data.cc_status)
             != Mode.NEVER
@@ -85,14 +92,14 @@ class BoincSwitch(BoincEntity, SwitchEntity):
 
     @override
     async def async_turn_on(self, **kwargs: Any) -> None:
-        """Let the BOINC client compute based on its preferences."""
+        """Let the BOINC client compute or use the network based on its preferences."""
         await self.coordinator.async_set_mode(
             self.entity_description.set_mode_fn, Mode.AUTO
         )
 
     @override
     async def async_turn_off(self, **kwargs: Any) -> None:
-        """Suspend computing on the BOINC client."""
+        """Suspend computing or the network on the BOINC client."""
         await self.coordinator.async_set_mode(
             self.entity_description.set_mode_fn, Mode.NEVER
         )

@@ -31,6 +31,7 @@ async def async_get_config_entry_diagnostics(
         "cc_status": {
             "task_mode": cc_status["task_mode"],
             "gpu_mode": cc_status["gpu_mode"],
+            "network_mode": cc_status["network_mode"],
             "task_suspend_reason": cc_status["task_suspend_reason"],
             "gpu_suspend_reason": cc_status["gpu_suspend_reason"],
         },
