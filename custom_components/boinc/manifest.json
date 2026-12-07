@@ -9,5 +9,5 @@
   "issue_tracker": "https://github.com/hectorespert/ha-boinc/issues",
   "loggers": ["aioboinc"],
   "requirements": ["aioboinc==0.12.1"],
-  "version": "0.6.0"
+  "version": "0.7.0"
 }
