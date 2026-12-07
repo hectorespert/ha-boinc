@@ -57,6 +57,14 @@ Or go to **Settings** > **Devices & services**, select **Add integration** and s
 | Port | The port the BOINC client listens on for GUI RPC connections. The default is `31416`. |
 | Password | The GUI RPC password, from the `gui_rpc_auth.cfg` file in the BOINC data directory. |
 
+### Changing the host, port or password
+
+If the computer gets a new IP address, or you change the port or password of the BOINC client, go to **Settings** > **Devices & services**, select **BOINC**, open the menu of the entry and select **Reconfigure**. Leave the password empty to keep the current one. The entities keep their names and history.
+
+The new address must reach the same computer: if another BOINC client answers there, the reconfiguration is aborted. To monitor another computer, add a new entry instead.
+
+You don't need to reconfigure the BOINC client of the BOINC app: the app sends its host, port and password to Home Assistant every time it starts.
+
 ## Supported functionality
 
 The integration creates a device for each BOINC client, named after the computer it runs on, with the following entities.

@@ -194,6 +194,127 @@ async def test_reauth_flow_unique_id_mismatch(
     assert mock_config_entry.data == MOCK_USER_INPUT
 
 
+RECONFIGURE_INPUT = {
+    CONF_HOST: "192.168.1.30",
+    CONF_PORT: 31417,
+    CONF_PASSWORD: "new-password",
+}
+
+
+async def test_reconfigure_flow(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_boinc_client: MagicMock,
+) -> None:
+    """Test the reconfigure flow updates the entry and reloads it."""
+    mock_config_entry.add_to_hass(hass)
+
+    result = await mock_config_entry.start_reconfigure_flow(hass)
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "reconfigure"
+    # The form shows the current host and port, but not the password
+    suggested = {
+        key: (key.description or {}).get("suggested_value")
+        for key in result["data_schema"].schema
+    }
+    assert suggested == {
+        CONF_HOST: MOCK_USER_INPUT[CONF_HOST],
+        CONF_PORT: MOCK_USER_INPUT[CONF_PORT],
+        CONF_PASSWORD: None,
+    }
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], RECONFIGURE_INPUT
+    )
+    await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    assert mock_config_entry.data == RECONFIGURE_INPUT
+    assert mock_config_entry.state is ConfigEntryState.LOADED
+
+
+@pytest.mark.usefixtures("mock_boinc_client", "mock_setup_entry")
+async def test_reconfigure_flow_keep_password(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+) -> None:
+    """Test the reconfigure flow keeps the password when none is entered."""
+    mock_config_entry.add_to_hass(hass)
+
+    result = await mock_config_entry.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_HOST: "192.168.1.30", CONF_PORT: 31416}
+    )
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    assert mock_config_entry.data == {**MOCK_USER_INPUT, CONF_HOST: "192.168.1.30"}
+
+
+@pytest.mark.parametrize(
+    ("side_effect", "error"),
+    [
+        pytest.param(BOINCAuthError, "invalid_auth", id="invalid_auth"),
+        pytest.param(BOINCConnectionError, "cannot_connect", id="cannot_connect"),
+        pytest.param(RuntimeError, "unknown", id="unknown"),
+    ],
+)
+@pytest.mark.usefixtures("mock_setup_entry")
+async def test_reconfigure_flow_errors(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_boinc_client: MagicMock,
+    side_effect: type[Exception],
+    error: str,
+) -> None:
+    """Test the reconfigure flow shows errors and recovers from them."""
+    mock_config_entry.add_to_hass(hass)
+    mock_boinc_client.authorize.side_effect = side_effect
+
+    result = await mock_config_entry.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], RECONFIGURE_INPUT
+    )
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": error}
+    assert mock_config_entry.data == MOCK_USER_INPUT
+
+    mock_boinc_client.authorize.side_effect = None
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], RECONFIGURE_INPUT
+    )
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    assert mock_config_entry.data == RECONFIGURE_INPUT
+
+
+@pytest.mark.usefixtures("mock_setup_entry")
+async def test_reconfigure_flow_unique_id_mismatch(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_boinc_client: MagicMock,
+) -> None:
+    """Test the reconfigure flow aborts when another computer answers."""
+    mock_config_entry.add_to_hass(hass)
+    mock_boinc_client.get_host_info.return_value = {
+        **mock_boinc_client.get_host_info.return_value,
+        "host_cpid": "fedcba9876543210fedcba9876543210",
+    }
+
+    result = await mock_config_entry.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], RECONFIGURE_INPUT
+    )
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "unique_id_mismatch"
+    assert mock_config_entry.data == MOCK_USER_INPUT
+
+
 ADDON_INPUT = {
     CONF_HOST: "1a2b3c4d-boinc",
     CONF_PORT: 31416,
