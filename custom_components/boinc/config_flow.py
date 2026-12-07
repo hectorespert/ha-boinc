@@ -41,6 +41,15 @@ STEP_REAUTH_DATA_SCHEMA = probatio.Schema(
     }
 )
 
+# The password is optional, so that the current one is kept without showing it
+STEP_RECONFIGURE_DATA_SCHEMA = probatio.Schema(
+    {
+        probatio.Required(CONF_HOST): str,
+        probatio.Required(CONF_PORT): probatio.Port(),
+        probatio.Optional(CONF_PASSWORD): PASSWORD_SELECTOR,
+    }
+)
+
 
 async def _async_get_host_info(
     host: str, port: int, password: str, errors: dict[str, str]
@@ -181,5 +190,46 @@ class BoincConfigFlow(ConfigFlow, domain=DOMAIN):
                 "host": reauth_entry.data[CONF_HOST],
                 "port": str(reauth_entry.data[CONF_PORT]),
             },
+            errors=errors,
+        )
+
+    @override
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Change the host, port or password of the BOINC client.
+
+        The entry keeps its computer: another BOINC client at the new address
+        aborts the flow.
+        """
+        errors: dict[str, str] = {}
+        reconfigure_entry = self._get_reconfigure_entry()
+        if user_input is not None:
+            data = {
+                CONF_HOST: user_input[CONF_HOST],
+                CONF_PORT: user_input[CONF_PORT],
+                CONF_PASSWORD: user_input.get(CONF_PASSWORD)
+                or reconfigure_entry.data[CONF_PASSWORD],
+            }
+            host_info = await _async_get_host_info(
+                data[CONF_HOST], data[CONF_PORT], data[CONF_PASSWORD], errors
+            )
+            if host_info is not None:
+                await self.async_set_unique_id(host_info["host_cpid"])
+                self._abort_if_unique_id_mismatch()
+                return self.async_update_reload_and_abort(
+                    reconfigure_entry, data_updates=data
+                )
+
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=self.add_suggested_values_to_schema(
+                STEP_RECONFIGURE_DATA_SCHEMA,
+                user_input
+                or {
+                    CONF_HOST: reconfigure_entry.data[CONF_HOST],
+                    CONF_PORT: reconfigure_entry.data[CONF_PORT],
+                },
+            ),
             errors=errors,
         )

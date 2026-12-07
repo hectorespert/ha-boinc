@@ -5,6 +5,7 @@
       "cannot_connect": "Failed to connect",
       "invalid_auth": "Invalid authentication",
       "reauth_successful": "Re-authentication was successful",
+      "reconfigure_successful": "Re-configuration was successful",
       "unique_id_mismatch": "The BOINC client at this address is a different computer than the one this entry was set up for.",
       "unknown": "Unexpected error"
     },
@@ -26,6 +27,20 @@
         },
         "data_description": {
           "password": "The GUI RPC password, found in the gui_rpc_auth.cfg file in the BOINC data directory."
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure BOINC",
+        "description": "Change how Home Assistant connects to the BOINC client. It must be the same computer.",
+        "data": {
+          "host": "Host",
+          "password": "Password",
+          "port": "Port"
+        },
+        "data_description": {
+          "host": "The hostname or IP address of the computer running the BOINC client.",
+          "password": "The GUI RPC password, found in the gui_rpc_auth.cfg file in the BOINC data directory. Leave it empty to keep the current password.",
+          "port": "The port the BOINC client listens on for GUI RPC connections."
         }
       },
       "user": {
