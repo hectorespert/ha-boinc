@@ -8,6 +8,8 @@ from aioboinc import (
     ActiveTaskState,
     BOINCAuthError,
     BOINCConnectionError,
+    Mode,
+    NetworkStatus,
     ResultState,
     SchedulerState,
     SuspendReason,
@@ -169,6 +171,11 @@ COMPUTE_ERROR_TASKS_ENTITY_ID = "sensor.cruncher_tasks_with_computation_errors"
 ABORTED_TASKS_ENTITY_ID = "sensor.cruncher_aborted_tasks"
 SUSPEND_REASON_ENTITY_ID = "sensor.cruncher_suspend_reason"
 GPU_SUSPEND_REASON_ENTITY_ID = "sensor.cruncher_gpu_suspend_reason"
+NETWORK_SUSPEND_REASON_ENTITY_ID = "sensor.cruncher_network_suspend_reason"
+COMPUTING_MODE_ENTITY_ID = "sensor.cruncher_computing_mode"
+GPU_COMPUTING_MODE_ENTITY_ID = "sensor.cruncher_gpu_computing_mode"
+NETWORK_MODE_ENTITY_ID = "sensor.cruncher_network_mode"
+NETWORK_STATUS_ENTITY_ID = "sensor.cruncher_network_status"
 
 GPU_RESOURCES = "1 CPU + 1 NVIDIA GPU"
 
@@ -418,19 +425,21 @@ async def test_aborted_tasks(
     assert hass.states.get(ABORTED_TASKS_ENTITY_ID).state == expected
 
 
-async def test_no_gpu_suspend_reason(
+async def test_no_gpu(
     hass: HomeAssistant,
     mock_config_entry: MockConfigEntry,
     mock_boinc_client: MagicMock,
 ) -> None:
-    """Test there is no GPU suspend reason on a computer without a GPU."""
+    """Test there are no GPU sensors on a computer without a GPU."""
     mock_boinc_client.get_host_info.return_value["coprocs"] = {}
     mock_config_entry.add_to_hass(hass)
     await hass.config_entries.async_setup(mock_config_entry.entry_id)
     await hass.async_block_till_done()
 
     assert hass.states.get(SUSPEND_REASON_ENTITY_ID) is not None
+    assert hass.states.get(COMPUTING_MODE_ENTITY_ID) is not None
     assert hass.states.get(GPU_SUSPEND_REASON_ENTITY_ID) is None
+    assert hass.states.get(GPU_COMPUTING_MODE_ENTITY_ID) is None
 
 
 @pytest.mark.parametrize(
@@ -488,3 +497,101 @@ async def test_suspend_reason(
         hass.states.get(SUSPEND_REASON_ENTITY_ID).state,
         hass.states.get(GPU_SUSPEND_REASON_ENTITY_ID).state,
     ) == expected
+
+
+@pytest.mark.parametrize(
+    ("reason", "expected"),
+    [
+        pytest.param(SuspendReason.NOT_SUSPENDED, "not_suspended", id="not_suspended"),
+        pytest.param(SuspendReason.USER_REQ, "user_request", id="user_request"),
+        pytest.param(
+            SuspendReason.NETWORK_QUOTA_EXCEEDED,
+            "network_quota_exceeded",
+            id="network_quota_exceeded",
+        ),
+        # A reason to suspend computing, which the client doesn't suspend the
+        # network for
+        pytest.param(SuspendReason.BATTERIES, STATE_UNKNOWN, id="unknown"),
+    ],
+)
+async def test_network_suspend_reason(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_boinc_client: MagicMock,
+    reason: SuspendReason,
+    expected: str,
+) -> None:
+    """Test the reason the BOINC client suspended the network."""
+    mock_boinc_client.get_cc_status.return_value["network_suspend_reason"] = reason
+    mock_config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert hass.states.get(NETWORK_SUSPEND_REASON_ENTITY_ID).state == expected
+
+
+@pytest.mark.parametrize(
+    ("mode", "expected"),
+    [
+        pytest.param(Mode.ALWAYS, "always", id="always"),
+        pytest.param(Mode.AUTO, "auto", id="auto"),
+        pytest.param(Mode.NEVER, "never", id="never"),
+        # Only a command, which the client never reports
+        pytest.param(Mode.RESTORE, STATE_UNKNOWN, id="unknown"),
+    ],
+)
+async def test_modes(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_boinc_client: MagicMock,
+    mode: Mode,
+    expected: str,
+) -> None:
+    """Test the computing, GPU computing and network modes."""
+    mock_boinc_client.get_cc_status.return_value.update(
+        task_mode=mode, gpu_mode=mode, network_mode=mode
+    )
+    mock_config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    for entity_id in (
+        COMPUTING_MODE_ENTITY_ID,
+        GPU_COMPUTING_MODE_ENTITY_ID,
+        NETWORK_MODE_ENTITY_ID,
+    ):
+        assert hass.states.get(entity_id).state == expected
+
+
+@pytest.mark.parametrize(
+    ("network_status", "expected"),
+    [
+        pytest.param(NetworkStatus.ONLINE, "online", id="online"),
+        pytest.param(
+            NetworkStatus.WANT_CONNECTION, "need_connection", id="need_connection"
+        ),
+        pytest.param(
+            NetworkStatus.WANT_DISCONNECT,
+            "no_connection_needed",
+            id="no_connection_needed",
+        ),
+        pytest.param(
+            NetworkStatus.LOOKUP_PENDING, "lookup_pending", id="lookup_pending"
+        ),
+        pytest.param(99, STATE_UNKNOWN, id="unknown"),
+    ],
+)
+async def test_network_status(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_boinc_client: MagicMock,
+    network_status: int,
+    expected: str,
+) -> None:
+    """Test whether the BOINC client uses the network."""
+    mock_boinc_client.get_cc_status.return_value["network_status"] = network_status
+    mock_config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert hass.states.get(NETWORK_STATUS_ENTITY_ID).state == expected

@@ -5,6 +5,8 @@
       'gpu_mode': 2,
       'gpu_suspend_reason': 0,
       'network_mode': 2,
+      'network_status': 0,
+      'network_suspend_reason': 0,
       'task_mode': 2,
       'task_suspend_reason': 0,
     }),

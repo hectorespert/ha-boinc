@@ -8,6 +8,8 @@ from aioboinc import (
     ActiveTaskState,
     CcStatus,
     HostInfo,
+    Mode,
+    NetworkStatus,
     Result,
     ResultState,
     SchedulerState,
@@ -51,6 +53,40 @@ SUSPEND_REASONS: dict[int, str] = {
     SuspendReason.BATTERY_OVERHEATED: "battery_overheated",
     SuspendReason.BATTERY_HEAT_WAIT: "battery_heat_wait",
     SuspendReason.NO_GUI_KEEPALIVE: "no_gui_keepalive",
+}
+
+
+# The reasons the BOINC client suspends the network for, as
+# check_suspend_network() in client/cs_prefs.cpp of BOINC sets them
+NETWORK_SUSPEND_REASONS: dict[int, str] = {
+    SuspendReason.NOT_SUSPENDED: "not_suspended",
+    SuspendReason.USER_REQ: "user_request",
+    SuspendReason.USER_ACTIVE: "user_active",
+    SuspendReason.TIME_OF_DAY: "time_of_day",
+    SuspendReason.EXCLUSIVE_APP_RUNNING: "exclusive_app_running",
+    SuspendReason.NETWORK_QUOTA_EXCEEDED: "network_quota_exceeded",
+    SuspendReason.OS: "os",
+    # Only on Android
+    SuspendReason.WIFI_STATE: "wifi_state",
+    SuspendReason.NO_GUI_KEEPALIVE: "no_gui_keepalive",
+}
+
+# The modes of the Activity menu of the BOINC Manager. RESTORE is only a
+# command, never a mode the client reports.
+MODES: dict[int, str] = {
+    Mode.ALWAYS: "always",
+    Mode.AUTO: "auto",
+    Mode.NEVER: "never",
+}
+
+# Whether the BOINC client uses the network, as NET_STATUS::network_status() in
+# client/net_stats.cpp of BOINC decides it: online when it communicated in the
+# last 10 seconds.
+NETWORK_STATUSES: dict[int, str] = {
+    NetworkStatus.ONLINE: "online",
+    NetworkStatus.WANT_CONNECTION: "need_connection",
+    NetworkStatus.WANT_DISCONNECT: "no_connection_needed",
+    NetworkStatus.LOOKUP_PENDING: "lookup_pending",
 }
 
 
@@ -226,6 +262,49 @@ SENSORS: tuple[BoincSensorEntityDescription, ...] = (
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda data: SUSPEND_REASONS.get(data.gpu_suspend_reason),
         exists_fn=has_gpu,
+    ),
+    BoincSensorEntityDescription(
+        key="network_suspend_reason",
+        translation_key="network_suspend_reason",
+        device_class=SensorDeviceClass.ENUM,
+        options=list(NETWORK_SUSPEND_REASONS.values()),
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda data: NETWORK_SUSPEND_REASONS.get(
+            data.cc_status["network_suspend_reason"]
+        ),
+    ),
+    BoincSensorEntityDescription(
+        key="computing_mode",
+        translation_key="computing_mode",
+        device_class=SensorDeviceClass.ENUM,
+        options=list(MODES.values()),
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda data: MODES.get(data.cc_status["task_mode"]),
+    ),
+    BoincSensorEntityDescription(
+        key="gpu_computing_mode",
+        translation_key="gpu_computing_mode",
+        device_class=SensorDeviceClass.ENUM,
+        options=list(MODES.values()),
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda data: MODES.get(data.cc_status["gpu_mode"]),
+        exists_fn=has_gpu,
+    ),
+    BoincSensorEntityDescription(
+        key="network_mode",
+        translation_key="network_mode",
+        device_class=SensorDeviceClass.ENUM,
+        options=list(MODES.values()),
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda data: MODES.get(data.cc_status["network_mode"]),
+    ),
+    BoincSensorEntityDescription(
+        key="network_status",
+        translation_key="network_status",
+        device_class=SensorDeviceClass.ENUM,
+        options=list(NETWORK_STATUSES.values()),
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda data: NETWORK_STATUSES.get(data.cc_status["network_status"]),
     ),
 )
 
