@@ -49,6 +49,12 @@
       },
       "gpu_computing": {
         "default": "mdi:expansion-card"
+      },
+      "network": {
+        "default": "mdi:lan-connect",
+        "state": {
+          "off": "mdi:lan-disconnect"
+        }
       }
     }
   }

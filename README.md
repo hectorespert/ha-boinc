@@ -115,6 +115,8 @@ The device has the following entities.
 
 - **GPU computing**: whether the BOINC client may use the GPU, as set in the **Activity** menu of the BOINC Manager. It works like **Computing**, but only for the tasks that use a GPU: turning it off suspends them, and tasks that only use the CPU keep running. Turning off **Computing** suspends the GPU tasks too, whatever this switch says. The switch only exists if the BOINC client found a GPU on the computer. If you add a GPU later, reload the integration, and the GPU switch and sensors appear.
 
+- **Network**: whether the BOINC client may use the network, as set in the **Activity** menu of the BOINC Manager under network activity. Turning it off suspends the network activity: BOINC stops downloading and uploading files, and doesn't contact its projects to report finished tasks or get new ones. The tasks it already downloaded keep computing, and their results wait to be uploaded. Turning it on sets the network activity to **based on preferences**, so your BOINC network preferences still apply. Use it, for example, to keep BOINC off a metered connection.
+
 ## Data updates
 
 The integration polls the BOINC client every 60 seconds. It keeps the connection open between updates and connects again if the BOINC client restarts.
@@ -146,7 +148,7 @@ If the BOINC client rejects the password, for example because you changed the co
 
 ### Downloading diagnostics
 
-When you report a problem, attach the diagnostics of the entry: go to **Settings** > **Devices & services**, select **BOINC**, open the menu of the entry and select **Download diagnostics**. They contain the version of the BOINC client, the CPU and GPUs of the computer, and the run and GPU modes of the BOINC client and whether it is suspended. They don't contain the address, password, name or identifier of the computer, nor your tasks or projects.
+When you report a problem, attach the diagnostics of the entry: go to **Settings** > **Devices & services**, select **BOINC**, open the menu of the entry and select **Download diagnostics**. They contain the version of the BOINC client, the CPU and GPUs of the computer, the run, GPU and network modes of the BOINC client, and whether it is suspended. They don't contain the address, password, name or identifier of the computer, nor your tasks or projects.
 
 ## Removing the integration
 
