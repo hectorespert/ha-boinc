@@ -7,5 +7,12 @@
   "p_vendor": "GenuineIntel",
   "p_model": "Intel(R) Core(TM) i7-8700 CPU @ 3.20GHz",
   "os_name": "Linux",
-  "os_version": "Debian GNU/Linux 12 (bookworm)"
+  "os_version": "Debian GNU/Linux 12 (bookworm)",
+  "n_usable_coprocs": 1,
+  "coprocs": {
+    "NVIDIA": {
+      "count": 1,
+      "name": "NVIDIA GeForce RTX 3060"
+    }
+  }
 }

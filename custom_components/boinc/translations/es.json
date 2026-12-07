@@ -62,6 +62,14 @@
       "aborted_tasks": {
         "name": "Tareas abortadas"
       }
+    },
+    "switch": {
+      "computing": {
+        "name": "Cálculo"
+      },
+      "gpu_computing": {
+        "name": "Cálculo en GPU"
+      }
     }
   },
   "exceptions": {

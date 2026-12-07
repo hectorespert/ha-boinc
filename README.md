@@ -1,10 +1,10 @@
 # BOINC for Home Assistant
 
-Monitor a [BOINC](https://boinc.berkeley.edu) client from Home Assistant.
+Monitor and control a [BOINC](https://boinc.berkeley.edu) client from Home Assistant.
 
 BOINC is the software behind volunteer computing projects such as Einstein@Home, Rosetta@home and World Community Grid: it downloads scientific tasks from the projects you join and computes them on your computer. This integration talks to the BOINC client directly over your local network, using the GUI RPC protocol that the BOINC Manager also uses.
 
-Use it to see whether your computer is computing tasks for science, for example to check that BOINC resumes after you stopped using the computer, or to get notified when it has had no task running for a long time.
+Use it to see whether your computer is computing tasks for science, for example to check that BOINC resumes after you stopped using the computer, or to get notified when it has had no task running for a long time. You can also suspend and resume computing, for example to compute only when electricity is cheap or your solar panels produce more than you use.
 
 To run BOINC on the Home Assistant host itself, see the [BOINC apps](https://github.com/hectorespert/boinc-addons).
 
@@ -74,6 +74,26 @@ The integration creates a device for each BOINC client, named after the computer
 - **Tasks with computation errors**: the number of tasks that failed while BOINC computed them, as the BOINC Manager shows them with **Computation error**. BOINC reports them to their project like finished tasks, and removes them once the project acknowledges them. Tasks that failed to download or upload, or were aborted, are not counted.
 
 - **Aborted tasks**: the number of tasks that were aborted before they finished, as the BOINC Manager shows them with **Aborted**. You or the project can abort a task, and the BOINC client aborts one that didn't start before its deadline or exceeded its run time, memory or disk limit. BOINC reports them to their project like finished tasks, and removes them once the project acknowledges them.
+
+### Switches
+
+- **Computing**: whether the BOINC client may compute, as set in the **Activity** menu of the BOINC Manager. It is off when the BOINC client is set to **Suspend**, and on when it is set to **Run always** or **Run based on preferences**. Turning it off suspends computing, and turning it on sets the BOINC client to **Run based on preferences**, so your BOINC computing preferences, such as not computing while you use the computer, still apply. The switch stays on when BOINC pauses because of those preferences: use the **Running tasks** sensor to see whether tasks are actually running.
+
+  Suspending computing pauses the tasks right away. Work done since a task last saved its progress, at its last checkpoint, is computed again when it resumes. The BOINC client keeps running, downloading and uploading tasks.
+
+  For example, to compute only during the off-peak period of your electricity tariff:
+
+  ```yaml
+  triggers:
+    - trigger: state
+      entity_id: sensor.electricity_period
+  actions:
+    - action: "switch.turn_{{ 'on' if trigger.to_state.state == 'P3' else 'off' }}"
+      target:
+        entity_id: switch.cruncher_computing
+  ```
+
+- **GPU computing**: whether the BOINC client may use the GPU, as set in the **Activity** menu of the BOINC Manager. It works like **Computing**, but only for the tasks that use a GPU: turning it off suspends them, and tasks that only use the CPU keep running. Turning off **Computing** suspends the GPU tasks too, whatever this switch says. The switch only exists if the BOINC client found a GPU on the computer. If you add a GPU later, reload the integration.
 
 ## Data updates
 

@@ -62,6 +62,14 @@
       "aborted_tasks": {
         "name": "Aborted tasks"
       }
+    },
+    "switch": {
+      "computing": {
+        "name": "Computing"
+      },
+      "gpu_computing": {
+        "name": "GPU computing"
+      }
     }
   },
   "exceptions": {
