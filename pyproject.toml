@@ -7,7 +7,7 @@ requires-python = ">=3.14"
 
 [dependency-groups]
 test = [
-  "aioboinc==0.12.1",
+  "aioboinc==0.12.2",
   "pytest-homeassistant-custom-component==0.13.375",
 ]
 lint = [
