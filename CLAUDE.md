@@ -58,6 +58,7 @@ The tests use `pytest-homeassistant-custom-component`. `tests/conftest.py` provi
 ## Versioning and release
 
 - The `aioboinc` version is pinned in both `pyproject.toml` (the `test` group) and `manifest.json` `requirements`. Keep the two in sync. Dependabot may bump only one of them.
+- `habluetooth` is pinned in the `test` group to the version in the `homeassistant/package_constraints.txt` of the Home Assistant that `pytest-homeassistant-custom-component` installs, because pip doesn't apply that file. Without the pin, pip installs a newer one, and every test fails in setup when `pytest-homeassistant-custom-component` patches a function that version removed. Update the pin when you bump `pytest-homeassistant-custom-component`. Dependabot ignores `habluetooth`.
 - The release workflow fails if the GitHub release tag doesn't equal `manifest.json` `version`, written without a `v` prefix. It zips the contents of `custom_components/boinc` with `manifest.json` at the ZIP root, and uploads the file as `boinc.zip`, the name `hacs.json` expects.
 - User-facing behavior is documented in `README.md`. Update it when you add entities or change setup.
 

@@ -8,3 +8,6 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Follows the pin in Home Assistant's package_constraints.txt, which Dependabot doesn't read
+      - dependency-name: habluetooth
