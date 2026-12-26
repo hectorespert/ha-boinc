@@ -164,9 +164,10 @@ Go to **Settings** > **Devices & services**, select **BOINC**, open the menu of 
 
 ```bash
 python3.14 -m venv .venv
-.venv/bin/pip install --group test --group lint
+.venv/bin/pip install --group typing --group lint
 .venv/bin/pytest
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
+.venv/bin/mypy
 ```
 
 ## License

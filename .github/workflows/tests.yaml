@@ -21,6 +21,18 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
 
+  typing:
+    name: Typing
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: python -m pip install --upgrade pip
+      - run: pip install --group typing
+      - run: mypy
+
   pytest:
     name: Pytest
     runs-on: ubuntu-latest
