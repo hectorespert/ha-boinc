@@ -156,7 +156,6 @@ class BoincConfigFlow(ConfigFlow, domain=DOMAIN):
             description_placeholders={"addon": self._addon_name},
         )
 
-    @override
     async def async_step_reauth(
         self, entry_data: Mapping[str, Any]
     ) -> ConfigFlowResult:
@@ -193,7 +192,6 @@ class BoincConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
-    @override
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
