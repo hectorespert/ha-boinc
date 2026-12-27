@@ -10,8 +10,8 @@ from homeassistant.components.switch import SwitchEntity, SwitchEntityDescriptio
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .coordinator import BoincConfigEntry, BoincCoordinator
-from .entity import BoincEntity, has_gpu
+from .coordinator import BoincConfigEntry, BoincCoordinator, has_gpu
+from .entity import BoincEntity
 
 PARALLEL_UPDATES = 1
 

@@ -27,8 +27,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.typing import StateType
 
-from .coordinator import BoincConfigEntry, BoincCoordinator, BoincData
-from .entity import BoincEntity, has_gpu
+from .coordinator import BoincConfigEntry, BoincCoordinator, BoincData, has_gpu
+from .entity import BoincEntity
 
 PARALLEL_UPDATES = 0
 
