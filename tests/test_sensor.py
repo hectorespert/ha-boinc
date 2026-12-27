@@ -30,7 +30,7 @@ from homeassistant.helpers import entity_registry as er
 RUNNING_TASKS_ENTITY_ID = "sensor.cruncher_running_tasks"
 
 
-@pytest.mark.usefixtures("mock_boinc_client")
+@pytest.mark.usefixtures("entity_registry_enabled_by_default", "mock_boinc_client")
 async def test_sensors(
     hass: HomeAssistant,
     entity_registry: er.EntityRegistry,
@@ -581,6 +581,7 @@ async def test_modes(
         pytest.param(99, STATE_UNKNOWN, id="unknown"),
     ],
 )
+@pytest.mark.usefixtures("entity_registry_enabled_by_default")
 async def test_network_status(
     hass: HomeAssistant,
     mock_config_entry: MockConfigEntry,
@@ -595,3 +596,15 @@ async def test_network_status(
     await hass.async_block_till_done()
 
     assert hass.states.get(NETWORK_STATUS_ENTITY_ID).state == expected
+
+
+@pytest.mark.usefixtures("init_integration")
+async def test_network_status_disabled_by_default(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Test the network status is disabled by default, as it changes every poll."""
+    entry = entity_registry.async_get(NETWORK_STATUS_ENTITY_ID)
+    assert entry is not None
+    assert entry.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+    assert hass.states.get(NETWORK_STATUS_ENTITY_ID) is None

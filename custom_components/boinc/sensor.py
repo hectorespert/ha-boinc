@@ -304,6 +304,9 @@ SENSORS: tuple[BoincSensorEntityDescription, ...] = (
         device_class=SensorDeviceClass.ENUM,
         options=list(NETWORK_STATUSES.values()),
         entity_category=EntityCategory.DIAGNOSTIC,
+        # It goes between online and no_connection_needed from one poll to the
+        # next, so it fills the history for little use.
+        entity_registry_enabled_default=False,
         value_fn=lambda data: NETWORK_STATUSES.get(data.cc_status["network_status"]),
     ),
 )
