@@ -21,7 +21,7 @@ python3.14 -m venv .venv
 .venv/bin/mypy                                       # strict, on custom_components only
 ```
 
-mypy runs in strict mode, configured in `pyproject.toml`. Its `untyped_calls_exclude` lets the integration call `connect()` and `authorize()`, which aioboinc 0.12.2 leaves without annotations. Remove that line once aioboinc annotates them. Mark a method `@override` only when the base class defines it: `ConfigFlow` defines `async_step_user` and `async_step_hassio`, but not `async_step_reauth` or `async_step_reconfigure`.
+mypy runs in strict mode, configured in `pyproject.toml`. aioboinc 0.12.3 and later annotate every function, so no call to it is excluded. Mark a method `@override` only when the base class defines it: `ConfigFlow` defines `async_step_user` and `async_step_hassio`, but not `async_step_reauth` or `async_step_reconfigure`.
 
 CI also runs `hassfest` and the HACS validator (`.github/workflows/validate.yaml`). You can't run these locally. They check `manifest.json`, `hacs.json`, `translations/en.json` and `icons.json` against Home Assistant's rules.
 
