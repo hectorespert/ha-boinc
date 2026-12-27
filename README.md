@@ -150,7 +150,7 @@ The BOINC client rejected the password. Copy the password again from the `gui_rp
 
 ### "Authentication failed" after changing the password
 
-If the BOINC client rejects the password, for example because you changed the content of `gui_rpc_auth.cfg`, the entities become unavailable and **Settings** > **Devices & services** asks you to re-authenticate the BOINC entry. Start the re-authentication there and enter the new password from the `gui_rpc_auth.cfg` file. The integration then reloads with the new password.
+If the BOINC client rejects the password, for example because you changed the content of `gui_rpc_auth.cfg`, the entities become unavailable and **Settings** > **Devices & services** asks you to re-authenticate the BOINC entry. This happens at the next update, within a minute, or right away when you turn a switch. Start the re-authentication there and enter the new password from the `gui_rpc_auth.cfg` file. The integration then reloads with the new password.
 
 ### Downloading diagnostics
 

@@ -199,3 +199,51 @@ async def test_error(
 
     assert exc_info.value.translation_key == translation_key
     assert hass.states.get(switch.entity_id).state == STATE_ON
+
+
+@pytest.mark.parametrize("switch", SWITCHES)
+async def test_auth_error_starts_reauth(
+    hass: HomeAssistant,
+    mock_boinc_client: MagicMock,
+    init_integration: MockConfigEntry,
+    switch: Switch,
+) -> None:
+    """Test a rejected password while turning a switch starts reauth at once.
+
+    It doesn't wait for the next update to find the password rejected.
+    """
+    getattr(mock_boinc_client, switch.setter).side_effect = BOINCAuthError
+
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call(
+            SWITCH_DOMAIN,
+            SERVICE_TURN_OFF,
+            {ATTR_ENTITY_ID: switch.entity_id},
+            blocking=True,
+        )
+    await hass.async_block_till_done()
+
+    flows = hass.config_entries.flow.async_progress()
+    assert len(flows) == 1
+    assert flows[0]["step_id"] == "reauth_confirm"
+    assert flows[0]["context"]["entry_id"] == init_integration.entry_id
+
+
+@pytest.mark.usefixtures("init_integration")
+async def test_connection_error_no_reauth(
+    hass: HomeAssistant,
+    mock_boinc_client: MagicMock,
+) -> None:
+    """Test a connection error while turning a switch doesn't start reauth."""
+    mock_boinc_client.set_run_mode.side_effect = BOINCConnectionError
+
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call(
+            SWITCH_DOMAIN,
+            SERVICE_TURN_OFF,
+            {ATTR_ENTITY_ID: COMPUTING.entity_id},
+            blocking=True,
+        )
+    await hass.async_block_till_done()
+
+    assert hass.config_entries.flow.async_progress() == []

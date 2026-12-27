@@ -127,12 +127,15 @@ class BoincCoordinator(DataUpdateCoordinator[BoincData]):
     ) -> None:
         """Set a mode of the BOINC client, and refresh its state.
 
-        set_mode_fn is a mode setter of the client, such as set_run_mode.
+        set_mode_fn is a mode setter of the client, such as set_run_mode. A
+        rejected password starts the reauth flow at once, rather than at the
+        next update.
         """
         try:
             await self._async_connect()
             await set_mode_fn(self.client, mode)
         except BOINCAuthError as err:
+            self.config_entry.async_start_reauth(self.hass)
             raise HomeAssistantError(
                 translation_domain=DOMAIN, translation_key="invalid_auth"
             ) from err
