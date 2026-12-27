@@ -81,8 +81,30 @@ def mock_config_entry() -> MockConfigEntry:
     )
 
 
+NO_NEWER_VERSION = {
+    "newer_version": "",
+    "download_url": "https://boinc.berkeley.edu/download.php",
+}
+
+
 @pytest.fixture
-def mock_boinc_client() -> Generator[MagicMock]:
+def mock_newer_version_client() -> Generator[MagicMock]:
+    """Mock the BOINC GUI RPC client that checks for a newer version.
+
+    The check opens a connection of its own, so this is another mock than
+    mock_boinc_client.
+    """
+    with patch(
+        "custom_components.boinc.coordinator.RPCClient", autospec=True
+    ) as mock_client_class:
+        client = mock_client_class.return_value
+        client.__aenter__.return_value = client
+        client.get_newer_version.return_value = NO_NEWER_VERSION
+        yield client
+
+
+@pytest.fixture
+def mock_boinc_client(mock_newer_version_client: MagicMock) -> Generator[MagicMock]:
     """Mock the BOINC GUI RPC client."""
     with (
         patch("custom_components.boinc.RPCClient", autospec=True) as mock_client_class,

@@ -85,6 +85,14 @@
           "off": "mdi:lan-disconnect"
         }
       }
+    },
+    "update": {
+      "client": {
+        "default": "mdi:package",
+        "state": {
+          "on": "mdi:package-up"
+        }
+      }
     }
   }
 }

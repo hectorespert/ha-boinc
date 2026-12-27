@@ -193,6 +193,11 @@
       "network": {
         "name": "Red"
       }
+    },
+    "update": {
+      "client": {
+        "name": "Cliente BOINC"
+      }
     }
   },
   "exceptions": {

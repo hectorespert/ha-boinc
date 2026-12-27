@@ -7,7 +7,12 @@ from homeassistant.core import HomeAssistant
 
 from .coordinator import BoincConfigEntry, BoincCoordinator
 
-PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR, Platform.SWITCH]
+PLATFORMS: list[Platform] = [
+    Platform.BINARY_SENSOR,
+    Platform.SENSOR,
+    Platform.SWITCH,
+    Platform.UPDATE,
+]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: BoincConfigEntry) -> bool:

@@ -123,9 +123,17 @@ The device has the following entities.
 
 - **Network**: whether the BOINC client may use the network, as set in the **Activity** menu of the BOINC Manager under network activity. Turning it off suspends the network activity: BOINC stops downloading and uploading files, and doesn't contact its projects to report finished tasks or get new ones. The tasks it already downloaded keep computing, and their results wait to be uploaded. Turning it on sets the network activity to **based on preferences**, so your BOINC network preferences still apply. Use it, for example, to keep BOINC off a metered connection.
 
+### Update
+
+- **BOINC client**: on when a newer version of the BOINC client is available, as **Check for new BOINC version** in the **Help** menu of the BOINC Manager tells. Home Assistant then lists it under **Settings** > **Updates**, with a link to the download page of the BOINC website. The integration can't install it: download and install it on the computer, and the entity turns off within a minute of the BOINC client starting again. The entity is in the **Diagnostic** section of the device page.
+
+  The integration checks once a day, and when Home Assistant starts. To check now, select **Check for updates** in **Settings** > **Updates**. To check, the BOINC client asks the BOINC website, even while its network activity is suspended, so the integration doesn't check while it is: the entity keeps what the last check found, and is unknown until the first one. When a newer version is available, the BOINC client posts its notice about it again after each check, so it shows as a new notice in the BOINC Manager.
+
 ## Data updates
 
 The integration polls the BOINC client every 60 seconds. It keeps the connection open between updates and connects again if the BOINC client restarts. Then it reads the version of the BOINC client and the hardware of the computer again, as an upgrade or a new GPU needs a restart of BOINC.
+
+Once a day it checks for a newer version of the BOINC client, on a connection of its own, as the BOINC client answers only once the BOINC website has. The updates every 60 seconds go on meanwhile.
 
 ## Known limitations
 
@@ -154,7 +162,7 @@ If the BOINC client rejects the password, for example because you changed the co
 
 ### Downloading diagnostics
 
-When you report a problem, attach the diagnostics of the entry: go to **Settings** > **Devices & services**, select **BOINC**, open the menu of the entry and select **Download diagnostics**. They contain the version of the BOINC client, the CPU and GPUs of the computer, the run, GPU and network modes of the BOINC client, whether and why it is suspended, and the status of its network. They don't contain the address, password, name or identifier of the computer, nor your tasks or projects.
+When you report a problem, attach the diagnostics of the entry: go to **Settings** > **Devices & services**, select **BOINC**, open the menu of the entry and select **Download diagnostics**. They contain the version of the BOINC client, the CPU and GPUs of the computer, the run, GPU and network modes of the BOINC client, whether and why it is suspended, the status of its network, and the newer version of BOINC the last check found. They don't contain the address, password, name or identifier of the computer, nor your tasks or projects.
 
 ## Removing the integration
 

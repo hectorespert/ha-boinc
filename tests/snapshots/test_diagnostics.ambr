@@ -19,6 +19,10 @@
       }),
       'p_model': 'Intel(R) Core(TM) i7-8700 CPU @ 3.20GHz',
     }),
+    'newer_version': dict({
+      'download_url': 'https://boinc.berkeley.edu/download.php',
+      'newer_version': '',
+    }),
     'version': dict({
       'major': 8,
       'minor': 2,
