@@ -4,7 +4,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import timedelta
 import logging
-from typing import Any, override
+from typing import TYPE_CHECKING, Any, override
 
 from aioboinc import (
     BOINCAuthError,
@@ -18,8 +18,9 @@ from aioboinc import (
 )
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import DOMAIN
@@ -29,6 +30,14 @@ _LOGGER = logging.getLogger(__name__)
 SCAN_INTERVAL = timedelta(seconds=60)
 
 type BoincConfigEntry = ConfigEntry[BoincCoordinator]
+
+
+def has_gpu(host_info: HostInfo) -> bool:
+    """Return whether the BOINC client found a GPU.
+
+    The BOINC Manager shows the GPU modes only then.
+    """
+    return bool(host_info.get("coprocs"))
 
 
 @dataclass
@@ -66,8 +75,9 @@ class BoincCoordinator(DataUpdateCoordinator[BoincData]):
     """Poll a BOINC client."""
 
     config_entry: BoincConfigEntry
+    # Read again on every new connection, which may reach a BOINC client that
+    # restarted: upgraded, or with a GPU it found
     host_info: HostInfo
-    # Read once, so a BOINC upgrade shows after the entry reloads
     version: Version
 
     def __init__(
@@ -83,18 +93,70 @@ class BoincCoordinator(DataUpdateCoordinator[BoincData]):
         )
         self.client = client
 
-    async def _async_connect(self) -> None:
-        """Connect and authorize, unless the connection is still up."""
-        if not self.client.connected:
-            await self.client.connect()
-            await self.client.authorize()
+    @property
+    def sw_version(self) -> str:
+        """Return the version of the BOINC client, such as 8.2.4."""
+        version = self.version
+        return f"{version['major']}.{version['minor']}.{version['release']}"
+
+    @property
+    def hw_version(self) -> str | None:
+        """Return the CPU of the computer, or None if BOINC doesn't know it."""
+        return self.host_info.get("p_model") or None
+
+    async def _async_connect(self) -> bool:
+        """Connect and authorize, unless the connection is still up.
+
+        Return whether it opened a new connection.
+        """
+        if self.client.connected:
+            return False
+        await self.client.connect()
+        await self.client.authorize()
+        return True
+
+    async def _async_read_client_info(self) -> None:
+        """Read the host info and the version of the BOINC client."""
+        self.host_info = await self.client.get_host_info()
+        self.version = await self.client.exchange_versions()
+
+    async def _async_reconnect(self) -> None:
+        """Connect and authorize again if the connection is down.
+
+        The BOINC client may have restarted, upgraded or with a GPU it found,
+        so a new connection reads its host info and version again.
+        """
+        if not await self._async_connect():
+            return
+        had_gpu = has_gpu(self.host_info)
+        await self._async_read_client_info()
+        self._async_client_info_changed(had_gpu)
+
+    @callback
+    def _async_client_info_changed(self, had_gpu: bool) -> None:
+        """Apply the host info and version read again on a new connection.
+
+        The GPU entities exist only with a GPU, so finding one or losing it
+        reloads the entry. Otherwise the device takes the version and CPU.
+        """
+        if has_gpu(self.host_info) != had_gpu:
+            self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
+            return
+        unique_id = self.config_entry.unique_id
+        if TYPE_CHECKING:
+            assert unique_id is not None
+        dr.async_get(self.hass).async_get_or_create(
+            config_entry_id=self.config_entry.entry_id,
+            identifiers={(DOMAIN, unique_id)},
+            sw_version=self.sw_version,
+            hw_version=self.hw_version,
+        )
 
     @override
     async def _async_setup(self) -> None:
         try:
             await self._async_connect()
-            self.host_info = await self.client.get_host_info()
-            self.version = await self.client.exchange_versions()
+            await self._async_read_client_info()
         except BOINCAuthError as err:
             raise ConfigEntryAuthFailed(
                 translation_domain=DOMAIN, translation_key="invalid_auth"
@@ -107,7 +169,7 @@ class BoincCoordinator(DataUpdateCoordinator[BoincData]):
     @override
     async def _async_update_data(self) -> BoincData:
         try:
-            await self._async_connect()
+            await self._async_reconnect()
             cc_status = await self.client.get_cc_status()
             results = await self.client.get_results()
         except BOINCAuthError as err:
@@ -132,7 +194,7 @@ class BoincCoordinator(DataUpdateCoordinator[BoincData]):
         next update.
         """
         try:
-            await self._async_connect()
+            await self._async_reconnect()
             await set_mode_fn(self.client, mode)
         except BOINCAuthError as err:
             self.config_entry.async_start_reauth(self.hass)

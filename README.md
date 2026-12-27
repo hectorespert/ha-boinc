@@ -67,7 +67,7 @@ You don't need to reconfigure the BOINC client of the BOINC app: the app sends i
 
 ## Supported functionality
 
-The integration creates a device for each BOINC client, named after the computer it runs on. The device page shows the version of the BOINC client as its firmware, and the CPU of the computer as its hardware. The version is read when the integration starts, so after you upgrade BOINC, it shows the new version once you restart Home Assistant or reload the integration.
+The integration creates a device for each BOINC client, named after the computer it runs on. The device page shows the version of the BOINC client as its firmware, and the CPU of the computer as its hardware. Upgrading BOINC restarts the BOINC client, and the integration reads the version and the CPU again when it connects to it again, so the device shows the new version within a minute.
 
 The device has the following entities.
 
@@ -119,13 +119,13 @@ The device has the following entities.
         entity_id: switch.cruncher_computing
   ```
 
-- **GPU computing**: whether the BOINC client may use the GPU, as set in the **Activity** menu of the BOINC Manager. It works like **Computing**, but only for the tasks that use a GPU: turning it off suspends them, and tasks that only use the CPU keep running. Turning off **Computing** suspends the GPU tasks too, whatever this switch says. The switch only exists if the BOINC client found a GPU on the computer. If you add a GPU later, reload the integration, and the GPU switch and sensors appear.
+- **GPU computing**: whether the BOINC client may use the GPU, as set in the **Activity** menu of the BOINC Manager. It works like **Computing**, but only for the tasks that use a GPU: turning it off suspends them, and tasks that only use the CPU keep running. Turning off **Computing** suspends the GPU tasks too, whatever this switch says. The switch only exists if the BOINC client found a GPU on the computer. BOINC looks for GPUs when it starts: if you add a GPU later, restart the BOINC client, and the GPU switch and sensors appear within a minute, as the integration reloads by itself. If BOINC no longer finds the GPU, they become unavailable, and come back with their history once BOINC finds it again.
 
 - **Network**: whether the BOINC client may use the network, as set in the **Activity** menu of the BOINC Manager under network activity. Turning it off suspends the network activity: BOINC stops downloading and uploading files, and doesn't contact its projects to report finished tasks or get new ones. The tasks it already downloaded keep computing, and their results wait to be uploaded. Turning it on sets the network activity to **based on preferences**, so your BOINC network preferences still apply. Use it, for example, to keep BOINC off a metered connection.
 
 ## Data updates
 
-The integration polls the BOINC client every 60 seconds. It keeps the connection open between updates and connects again if the BOINC client restarts.
+The integration polls the BOINC client every 60 seconds. It keeps the connection open between updates and connects again if the BOINC client restarts. Then it reads the version of the BOINC client and the hardware of the computer again, as an upgrade or a new GPU needs a restart of BOINC.
 
 ## Known limitations
 
