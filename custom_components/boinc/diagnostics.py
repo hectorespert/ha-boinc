@@ -12,13 +12,14 @@ async def async_get_config_entry_diagnostics(
 ) -> dict[str, Any]:
     """Return diagnostics for a config entry.
 
-    Only the fields the device, the switches and the mode, suspend and network
-    sensors read are included, so there is nothing to redact: no address,
-    password, name or identifier of the computer.
+    Only the fields the device, the switches, the mode, suspend and network
+    sensors and the update entity read are included, so there is nothing to
+    redact: no address, password, name or identifier of the computer.
     """
     coordinator = entry.runtime_data
     host_info = coordinator.host_info
     cc_status = coordinator.data.cc_status
+    newer_version = coordinator.newer_version.data
     return {
         "version": dict(coordinator.version),
         "host_info": {
@@ -37,4 +38,5 @@ async def async_get_config_entry_diagnostics(
             "network_suspend_reason": cc_status["network_suspend_reason"],
             "network_status": cc_status["network_status"],
         },
+        "newer_version": None if newer_version is None else dict(newer_version),
     }

@@ -12,12 +12,15 @@ from aioboinc import (
     CcStatus,
     HostInfo,
     Mode,
+    NewerVersion,
     Result,
     RPCClient,
+    SuspendReason,
     Version,
 )
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_PORT
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 from homeassistant.helpers import device_registry as dr
@@ -28,6 +31,12 @@ from .const import DOMAIN
 _LOGGER = logging.getLogger(__name__)
 
 SCAN_INTERVAL = timedelta(seconds=60)
+# Each check makes the BOINC client ask the BOINC website, and post its notice
+# of a new version again. The client checks every 14 days on its own.
+NEWER_VERSION_INTERVAL = timedelta(days=1)
+# The client answers once the BOINC website has, and waits up to 120 s to
+# connect to it (CURLOPT_CONNECTTIMEOUT in client/http_curl.cpp)
+NEWER_VERSION_TIMEOUT = 180
 
 type BoincConfigEntry = ConfigEntry[BoincCoordinator]
 
@@ -92,6 +101,7 @@ class BoincCoordinator(DataUpdateCoordinator[BoincData]):
             update_interval=SCAN_INTERVAL,
         )
         self.client = client
+        self.newer_version = BoincNewerVersionCoordinator(hass, entry, self)
 
     @property
     def sw_version(self) -> str:
@@ -206,3 +216,62 @@ class BoincCoordinator(DataUpdateCoordinator[BoincData]):
                 translation_domain=DOMAIN, translation_key="cannot_connect"
             ) from err
         await self.async_request_refresh()
+
+
+class BoincNewerVersionCoordinator(DataUpdateCoordinator[NewerVersion | None]):
+    """Check for a newer version of the BOINC client once a day.
+
+    get_newer_version makes the BOINC client ask the BOINC website, and it
+    answers only once the website has (handle_get_newer_version() in
+    client/gui_rpc_server_ops.cpp). So the check opens a connection of its own,
+    with a longer timeout, and the updates on the other one go on meanwhile.
+    The data is None until the first check.
+    """
+
+    config_entry: BoincConfigEntry
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: BoincConfigEntry,
+        coordinator: BoincCoordinator,
+    ) -> None:
+        """Initialize the coordinator."""
+        super().__init__(
+            hass,
+            _LOGGER,
+            config_entry=entry,
+            name=f"{entry.title} newer version",
+            update_interval=NEWER_VERSION_INTERVAL,
+        )
+        self.coordinator = coordinator
+
+    @override
+    async def _async_update_data(self) -> NewerVersion | None:
+        # The client asks the website even with its network suspended, which
+        # the user may have done to save data. Its own check runs only once a
+        # scheduler request finds the network (SCHEDULER_OP::init_op_project()
+        # in client/scheduler_op.cpp), so keep what the last check found.
+        if (
+            self.coordinator.data.cc_status["network_suspend_reason"]
+            != SuspendReason.NOT_SUSPENDED
+        ):
+            return self.data
+        entry = self.config_entry
+        try:
+            async with RPCClient(
+                entry.data[CONF_HOST],
+                entry.data[CONF_PASSWORD],
+                entry.data[CONF_PORT],
+                NEWER_VERSION_TIMEOUT,
+            ) as client:
+                await client.authorize()
+                return await client.get_newer_version()
+        except BOINCAuthError as err:
+            raise UpdateFailed(
+                translation_domain=DOMAIN, translation_key="invalid_auth"
+            ) from err
+        except BOINCError as err:
+            raise UpdateFailed(
+                translation_domain=DOMAIN, translation_key="cannot_connect"
+            ) from err

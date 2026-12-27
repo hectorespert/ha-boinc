@@ -193,6 +193,11 @@
       "network": {
         "name": "Network"
       }
+    },
+    "update": {
+      "client": {
+        "name": "BOINC client"
+      }
     }
   },
   "exceptions": {
